@@ -1,113 +1,175 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="day">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Budgexis - Smart Budget Tracker</title>
+    <meta name="description" content="A 50/30/20 budget you can pick up and move. Add your income, then drop each expense into needs, wants or savings.">
+    <meta name="theme-color" content="#E4E8E0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2345B4D6' d='M0 0h50v100H0z'/%3E%3Cpath fill='%23E0609F' d='M50 0h30v100H50z'/%3E%3Cpath fill='%23C9B21E' d='M80 0h20v100H80z'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Budgexis - Smart Budget Tracker</h1>
-            <p id="current-month"></p>
-        </div>
+    <svg hidden>
+        <defs>
+            <!-- Icons from Lucide (ISC) -->
+            <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+            <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></symbol>
+            <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+        </defs>
+    </svg>
 
-        <div class="main-content">
-            <div class="section income-section">
-                <h2>💰 Income</h2>
-                <div class="input-group">
-                    <input type="text" id="income-desc" placeholder="Income source (e.g., Salary, Side hustle)">
-                    <input type="number" id="income-amount" placeholder="Amount" step="10" min="10">
-                    <button class="add-btn" onclick="addIncome()">Add</button>
-                </div>
-                <div class="item-list-container">
-                    <div class="item-list" id="income-list"></div>
-                </div>
+    <div class="page">
+        <header class="bar">
+            <h1 class="wordmark" data-falls>Budgexis</h1>
+            <p class="month" id="current-month" data-falls></p>
+            <div class="bar-actions">
+                <button class="btn quiet" id="sound" type="button" aria-pressed="false" data-falls>
+                    <svg class="icon" aria-hidden="true"><use href="#i-sound-off"/></svg><span>Sound</span>
+                </button>
+                <button class="btn quiet" id="pdf" type="button" data-falls>
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>PDF report</span>
+                </button>
             </div>
+        </header>
 
-            <div class="section expenses-section">
-                <h2>💳 Expenses</h2>
-                <div class="input-group">
-                    <input type="text" id="expense-desc" placeholder="Expense description">
-                    <input type="number" id="expense-amount" placeholder="Amount" step="10" min="10">
-                    <select id="expense-category">
-                        <option value="needs">Needs</option>
-                        <option value="wants">Wants</option>
-                        <option value="savings">Savings</option>
-                    </select>
-                    <button class="add-btn" onclick="addExpense()">Add</button>
-                </div>
-                <div class="item-list-container">
-                    <div class="item-list" id="expense-list"></div>
-                </div>
-            </div>
+        <p class="notice" id="old-month" hidden>
+            <span></span>
+            <button class="btn" type="button">Start a new month</button>
+        </p>
 
-            <div class="section summary-section">
-                <div class="summary-header">
-                    <h2>📊 Financial Summary</h2>
-                    <button class="pdf-btn" onclick="downloadPDF()">📄 Download PDF Report</button>
+        <main class="desk">
+            <section class="budget" aria-labelledby="left-line">
+                <div class="standing">
+                    <h2 id="left-line" data-falls><number-flow id="left"></number-flow> <span id="left-word">left to place</span></h2>
+                    <p data-falls><number-flow id="income"></number-flow> came in. <number-flow id="expenses"></number-flow> is spent or saved.</p>
                 </div>
-                <div class="summary-grid">
-                    <div class="summary-card">
-                        <h3>Total Income</h3>
-                        <div class="amount" id="total-income">₹0</div>
-                    </div>
-                    <div class="summary-card">
-                        <h3>Total Expenses</h3>
-                        <div class="amount" id="total-expenses">₹0</div>
-                    </div>
-                    <div class="summary-card">
-                        <h3>Net Balance</h3>
-                        <div class="amount" id="net-balance">₹0</div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="section goals-section">
-                <h2>🎯 Budget Goals (50/30/20 Rule)</h2>
-                <div class="goals-grid">
-                    <div class="goal-card needs">
-                        <h3>Needs (50%)</h3>
-                        <p>Goal: <span id="needs-goal">₹0</span></p>
-                        <p>Actual: <span id="needs-actual">₹0</span></p>
-                        <p>Percentage: <span id="needs-percent">0%</span></p>
-                        <div class="progress-bar">
-                            <div class="progress-fill needs" id="needs-progress"></div>
+                <div class="tray" id="tray-box">
+                    <div class="bin-heads" id="bin-heads">
+                        <div class="bin-head" data-falls data-kind="needs">
+                            <h3>Needs</h3>
+                            <p class="actual"><number-flow data-actual></number-flow></p>
+                            <p class="goal">of <span data-goal></span></p>
+                            <p class="status" data-status></p>
+                        </div>
+                        <div class="bin-head" data-falls data-kind="wants">
+                            <h3>Wants</h3>
+                            <p class="actual"><number-flow data-actual></number-flow></p>
+                            <p class="goal">of <span data-goal></span></p>
+                            <p class="status" data-status></p>
+                        </div>
+                        <div class="bin-head" data-falls data-kind="savings">
+                            <h3>Savings</h3>
+                            <p class="actual"><number-flow data-actual></number-flow></p>
+                            <p class="goal">of <span data-goal></span></p>
+                            <p class="status" data-status></p>
                         </div>
                     </div>
-                    <div class="goal-card wants">
-                        <h3>Wants (30%)</h3>
-                        <p>Goal: <span id="wants-goal">₹0</span></p>
-                        <p>Actual: <span id="wants-actual">₹0</span></p>
-                        <p>Percentage: <span id="wants-percent">0%</span></p>
-                        <div class="progress-bar">
-                            <div class="progress-fill wants" id="wants-progress"></div>
+                    <div class="well">
+                        <canvas id="tray" role="img" aria-label="Budget tray, empty."></canvas>
+                        <div class="tray-empty" id="tray-empty">
+                            <p>Add what you earn, then drop each expense in a bin.</p>
+                            <button class="btn solid" id="sample" type="button">Fill it with a sample month</button>
                         </div>
+                        <div class="coin-tip" id="coin-tip" hidden></div>
                     </div>
-                    <div class="goal-card savings">
-                        <h3>Savings (20%)</h3>
-                        <p>Goal: <span id="savings-goal">₹0</span></p>
-                        <p>Actual: <span id="savings-actual">₹0</span></p>
-                        <p>Percentage: <span id="savings-percent">0%</span></p>
-                        <div class="progress-bar">
-                            <div class="progress-fill savings" id="savings-progress"></div>
-                        </div>
+                    <div class="split" id="split">
+                        <span data-falls data-share="needs"></span>
+                        <span data-falls data-share="wants"></span>
+                        <span data-falls data-share="savings"></span>
+                        <button class="divider" data-falls type="button" role="slider" data-edge="0" aria-label="Line between needs and wants"></button>
+                        <button class="divider" data-falls type="button" role="slider" data-edge="1" aria-label="Line between wants and savings"></button>
                     </div>
                 </div>
-            </div>
-        </div>
+
+                <div class="tray-tools">
+                    <p id="tray-help" data-falls>Drag a coin to another bin to change its category. Drag the handles to change the split.</p>
+                    <div>
+                        <button class="btn quiet" id="reset-split" type="button" data-falls hidden>Back to 50/30/20</button>
+                        <button class="btn quiet" id="shake" type="button" data-falls>Shake</button>
+                        <button class="btn quiet" id="clear" type="button" data-falls>Empty the tray</button>
+                    </div>
+                </div>
+            </section>
+
+            <form class="entry" id="entry" novalidate aria-labelledby="entry-title">
+                <h2 id="entry-title" data-falls>Add an entry</h2>
+
+                <fieldset class="kinds">
+                    <legend data-falls>Where does it go?</legend>
+                    <label data-falls data-kind="income"><input type="radio" name="kind" value="income" checked><span>Income</span></label>
+                    <label data-falls data-kind="needs"><input type="radio" name="kind" value="needs"><span>Needs</span></label>
+                    <label data-falls data-kind="wants"><input type="radio" name="kind" value="wants"><span>Wants</span></label>
+                    <label data-falls data-kind="savings"><input type="radio" name="kind" value="savings"><span>Savings</span></label>
+                </fieldset>
+
+                <div class="field" data-falls>
+                    <label for="desc">What is it?</label>
+                    <input type="text" id="desc" maxlength="60" autocomplete="off" placeholder="Salary, side hustle">
+                </div>
+
+                <div class="field" data-falls>
+                    <label for="amount">How much?</label>
+                    <div class="money">
+                        <span aria-hidden="true">₹</span>
+                        <input type="number" id="amount" step="10" min="10" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="round-hint">
+                        <button class="btn quiet" id="amount-clear" type="button" hidden>Clear</button>
+                    </div>
+                    <p class="hint" id="round-hint">Tap notes to count it out, or type it.</p>
+                </div>
+
+                <div class="notes" id="notes" role="group" aria-label="Add notes to the amount">
+                    <button type="button" data-note="10" data-falls>₹10</button>
+                    <button type="button" data-note="20" data-falls>₹20</button>
+                    <button type="button" data-note="50" data-falls>₹50</button>
+                    <button type="button" data-note="100" data-falls>₹100</button>
+                    <button type="button" data-note="200" data-falls>₹200</button>
+                    <button type="button" data-note="500" data-falls>₹500</button>
+                </div>
+
+                <p class="error" id="entry-error" role="alert" hidden></p>
+                <button class="btn solid wide" id="add" type="submit" data-falls>Add income</button>
+            </form>
+
+            <section class="ledger" aria-labelledby="ledger-title">
+                <h2 id="ledger-title" data-falls>Entries</h2>
+                <p class="ledger-empty" id="ledger-empty" data-falls>Nothing here yet. Entries are saved in this browser and nowhere else.</p>
+                <table id="ledger" hidden>
+                    <thead>
+                        <tr><th scope="col">Entry</th><th scope="col">Category</th><th scope="col" class="num">Amount</th><th scope="col"><span class="sr">Remove</span></th></tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </section>
+        </main>
+
+
+        <footer class="foot" data-falls>
+            <p>Built by <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank" rel="noopener">Avadhut Noola</a></p>
+            <p>
+                <a href="https://github.com/avadhut-noola" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="mailto:avdhutnula@gmail.com">Email me what you think of it</a>
+            </p>
+        </footer>
     </div>
 
-    <footer class="footer">
-        <p>Built with ❤️ by <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank">Avadhut Noola</a></p>
-        <p><a href="https://github.com/avadhut-noola" target="_blank">Github</a> |
-        <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank">Linkedin</a> |
-        <a href="mailto:avdhutnula@gmail.com">Email</a> </p>
-        <p>Tell me how you felt about this product!</p>
-    </footer>
+    <div class="toast" id="toast" role="status" hidden>
+        <span></span>
+        <button class="btn" type="button" hidden>Undo</button>
+    </div>
 
-    <script src="script.js"></script>
+    <script src="vendor/matter.min.js"></script>
+    <script src="vendor/number-flow.min.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/tray.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
