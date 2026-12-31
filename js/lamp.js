@@ -82,6 +82,10 @@ const Lamp = (() => {
         set(!isNight());
         // A warning before the last one
         if (pulls.length === FUSE - 1) setTimeout(flicker, 650);
+        // Never talk over a message that is offering an undo
+        else setTimeout(() => {
+            if (root.dataset.power !== 'off' && $('toast').hidden && firstTime('fuse')) Toast.show('Easy on that cord. The fuse is an old one.');
+        }, 750);
     }
 
     // The new theme spreads out from the bulb

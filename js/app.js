@@ -41,6 +41,19 @@ const Toast = (() => {
     };
 })();
 
+/* Hints that show once, ever. True the first time a name is asked for. */
+const firstTime = (() => {
+    const KEY = 'budgexis:hints';
+    let seen = [];
+    try { seen = [].concat(JSON.parse(localStorage.getItem(KEY)) || []); } catch { /* storage refused or damaged */ }
+    return name => {
+        if (seen.includes(name)) return false;
+        seen.push(name);
+        try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch { /* it may show again next visit */ }
+        return true;
+    };
+})();
+
 /* Rendering */
 for (const flow of document.querySelectorAll('number-flow')) {
     flow.locales = 'en-IN';
