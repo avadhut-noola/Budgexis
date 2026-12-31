@@ -625,6 +625,8 @@ const Tray = (() => {
         relayout() { layout(); wake(); },
         recolor() { readColors(); draw(); },
         shake(force = 1) { toss(CATS, 15 * force); },
+        // A small jump, to show the coins are loose. Never while one is being held.
+        hop() { if (!drag && !dumping) toss(CATS, 5); },
         crack(level) { crackLevel = level; start(); },
         cheer(kind) { toss([kind], 11); },
         highlight(id) { hoverId = id; if (!frame) draw(); },

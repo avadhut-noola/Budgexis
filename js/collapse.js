@@ -117,6 +117,7 @@
             document.documentElement.classList.remove('mending');
             running = false;
         }, 650);
+        hang.classList.remove('tagged');
         shaker.focus({ preventScroll: true });
     }
     out.addEventListener('click', stop);
@@ -127,8 +128,38 @@
     const LABELS = ['Shake', 'Shake harder', 'Harder still', 'One more and it breaks'];
     const CALM_AFTER = 4000;
     const shaker = $('shake');
+    const hang = $('hang');
     const page = document.querySelector('.page');
     let shakes = 0, calming = 0;
+
+    /* The first press. Shake is a paper tag that swings now and then, with a hop
+       from the coins, until someone presses it. It stays paper until the page breaks. */
+    const TAG = 'budgexis:shake';
+    let invites = 3;
+    let broken = false;
+    try { broken = localStorage.getItem(TAG) === 'broken'; } catch { /* storage refused */ }
+    if (!broken && !calm.matches) {
+        LABELS[0] = 'Shake me';
+        hang.classList.add('tagged');
+        shaker.textContent = LABELS[0];
+        const timer = setInterval(() => {
+            if (!invites) return clearInterval(timer);
+            // Wait while the tag is off screen or the person is in the middle of something
+            const box = shaker.getBoundingClientRect();
+            const busy = running || document.hidden || !box.width || box.top > innerHeight || box.bottom < 0
+                || document.activeElement.matches('input[type="text"], input[type="number"]');
+            if (busy) return;
+            invites--;
+            hang.animate([0, 13, -10, 7, -5, 2, 0].map(deg => ({ transform: `rotate(${deg}deg)` })), { duration: 1300, easing: 'ease-in-out' });
+            Tray.hop();
+        }, 5000);
+    }
+    function retire() {
+        if (broken) return;
+        broken = true;
+        LABELS[0] = 'Shake';
+        try { localStorage.setItem(TAG, 'broken'); } catch { /* the tag is back next visit */ }
+    }
 
     function level(n) {
         const root = document.documentElement;
@@ -146,8 +177,10 @@
 
     shaker.addEventListener('click', () => {
         if (running || calm.matches) return;
+        invites = 0;
         clearTimeout(calming);
         if (shakes === LABELS.length - 1) {
+            retire();
             level(0);
             document.documentElement.classList.remove('settling');
             start();
