@@ -14,8 +14,12 @@ The three bins are as wide as their share of your income: 50, 30 and 20. Each ex
 - Drag the black handles under the tray to try a different split, such as 60/20/20.
 - Hover over a coin to see its amount and its share of your income.
 - Click a coin to find it in the entries list.
+- **Shake** the tray to settle it. Keep shaking and each one is harder, until the whole page falls apart and you can throw the pieces around. One button puts it back.
+- **Play carrom** slides your coins onto a carrom board. Pocket one to see what you would keep without it. Your budget stays as it was.
 
-You can do all of this from the keyboard too. The entries list has a category menu for every expense, and the handles move with the arrow keys.
+![The page after one shake too many](docs/broke.png)
+
+You can change your budget from the keyboard too. The entries list has a category menu for every expense, and the handles move with the arrow keys.
 
 ## Adding entries
 
@@ -24,26 +28,23 @@ You can do all of this from the keyboard too. The entries list has a category me
 3. Type the amount, or tap banknotes to count it out. Amounts round to the nearest ₹10.
 4. Press Enter or the add button.
 
-**PDF report** downloads the month: income, expenses by category, and each goal against what you spent.
+Not sure about a want? A coin appears in the form when you choose Wants. Heads you buy it, tails you leave it a day.
 
 Entries are saved in your browser and are not sent anywhere. Removing an entry, moving one or emptying the tray can be undone for a few seconds.
 
+## PDF report
+
+The report puts the month on one page: what is left, the tray with its coins, and every entry under its category. Long months run on to more pages.
+
+![The PDF report](docs/report.png)
+
 ## Night mode
 
-Pull the lamp cord in the top right corner.
+Pull the lamp cord in the top right corner and the bulb goes out. Yank it four times in a row and the fuse blows, which leaves you with a torch until you fix it.
 
 ![Budgexis in night mode](docs/night.png)
 
-## Not useful at all
-
-- **Flip a coin** to decide whether to buy the thing.
-- **Carrom** turns your expenses into carrom men. Your budget stays as it was.
-- **Power cut** turns off the lights and gives you a torch.
-- **Go broke** drops the whole page on the floor so you can throw the pieces around.
-
-![The page after going broke](docs/broke.png)
-
-Sound is off until you turn it on. If your device asks for reduced motion, coins land without the fall and the page stays up.
+Sound is off until you turn it on. If your device asks for reduced motion, coins land without the fall and the tray cannot be shaken.
 
 ## Running it
 
@@ -55,8 +56,10 @@ There is no build step. Open `index.html`, or serve the folder with any static s
 | `js/tray.js` | The coin tray |
 | `js/app.js` | The form, the entries list and undo |
 | `js/report.js` | The PDF report |
-| `js/lamp.js` | Night mode |
-| `js/carrom.js`, `js/toys.js` | The useless part |
+| `js/lamp.js`, `js/powercut.js` | Night mode, and the blown fuse |
+| `js/carrom.js` | Carrom on the tray |
+| `js/coin.js` | The coin in the form |
+| `js/collapse.js` | Shaking the tray until the page breaks |
 
 ## Ideas for later
 
