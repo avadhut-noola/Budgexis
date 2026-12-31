@@ -72,20 +72,43 @@ const Lamp = (() => {
         glass.animate(isNight() ? [out, lit, out, lit, out] : [lit, out, lit, out, lit], { duration: 520, easing: 'steps(5)' });
     }
 
+    /* The paper tag on the cord. It asks for a pull, then warns against yanking,
+       and stays until the fuse has blown once. */
+    const TAG = 'budgexis:tag';
+    const tag = $('cord-tag');
+    let calming = 0;
+    let stage = null;
+    try { stage = localStorage.getItem(TAG); } catch { /* storage refused */ }
+
+    function write(text) { tag.querySelector('text').textContent = text; }
+    function remember(next) {
+        stage = next;
+        try { localStorage.setItem(TAG, next); } catch { /* the tag starts over next visit */ }
+    }
+    function warn(last) {
+        clearTimeout(calming);
+        if (stage === 'blown') return;
+        remember('pulled');
+        write(last ? 'Last warning' : 'Don’t yank it');
+        if (last) calming = setTimeout(() => write('Don’t yank it'), FUSE_TIME);
+    }
+    if (stage === 'pulled') write('Don’t yank it');
+    tag.toggleAttribute('hidden', stage === 'blown');
+
     function pulled() {
         const now = performance.now();
         pulls = [...pulls.filter(t => now - t < FUSE_TIME), now];
         if (root.dataset.power === 'off' || pulls.length >= FUSE) {
             pulls = [];
+            clearTimeout(calming);
+            if (stage !== 'blown') write('Told you');
+            remember('blown');
             return blow();
         }
         set(!isNight());
-        // A warning before the last one
-        if (pulls.length === FUSE - 1) setTimeout(flicker, 650);
-        // Never talk over a message that is offering an undo
-        else setTimeout(() => {
-            if (root.dataset.power !== 'off' && $('toast').hidden && firstTime('fuse')) Toast.show('Easy on that cord. The fuse is an old one.');
-        }, 750);
+        const last = pulls.length === FUSE - 1;
+        if (last) setTimeout(flicker, 650);
+        warn(last);
     }
 
     // The new theme spreads out from the bulb

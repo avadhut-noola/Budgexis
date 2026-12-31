@@ -192,6 +192,8 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     cursor: grab;
     touch-action: none;
 }
+/* Room to grab the paper tag too */
+.lamp:has(.tag:not([hidden])) { height: 136px; }
 .lamp:active { cursor: grabbing; }
 .lamp:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .lamp svg {
@@ -207,7 +209,11 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
 .lamp .holder, .lamp .switch { fill: var(--ink); }
 .lamp .brass { fill: #C99A3B; }
 .lamp .thread { stroke-width: 1.5; }
-.lamp .pull path { fill: var(--savings); }
+.lamp .pull > path { fill: var(--savings); }
+.lamp .tag .paper { fill: #FFF6D8; stroke: #16221F; stroke-width: 1.5; }
+.lamp .tag .string { stroke-width: 1.5; }
+.lamp .tag circle { fill: #16221F; }
+.lamp .tag text { fill: #16221F; font-size: 12.5px; font-weight: 700; font-stretch: 80%; }
 .lamp .fixture { transform-origin: 36px 0; }
 .lamp .glass { fill: #FFDD57; transition: fill .3s; }
 .lamp .filament { stroke-width: 1.4; }
@@ -216,7 +222,7 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
 .lamp:hover .rays path { stroke-width: 3.5; }
 [data-theme="night"] .lamp .glass, [data-power="off"] .lamp .glass { fill: transparent; }
 [data-theme="night"] .lamp .rays path, [data-power="off"] .lamp .rays path { stroke-dashoffset: 9; opacity: 0; }
-[data-theme="night"] .lamp :is(.brass, .pull path), [data-power="off"] .lamp .brass { fill: var(--ground); }
+[data-theme="night"] .lamp :is(.brass, .pull > path), [data-power="off"] .lamp .brass { fill: var(--ground); }
 [data-theme="night"] .lamp .shine, [data-power="off"] .lamp .shine { stroke: var(--ink-soft); stroke-width: 1.5; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
