@@ -9,6 +9,7 @@ const Toast = (() => {
     const [text, button] = [box.querySelector('span'), box.querySelector('button')];
     let timer = 0;
     let undo = null;
+    let stay = 0;
 
     function hide() {
         clearTimeout(timer);
@@ -17,23 +18,25 @@ const Toast = (() => {
     }
     function arm() {
         clearTimeout(timer);
-        timer = setTimeout(hide, undo ? 9000 : 5000);
+        timer = setTimeout(hide, stay);
     }
     button.addEventListener('click', () => {
         const run = undo;
         hide();
         if (run) run();
     });
-    box.addEventListener('pointerenter', () => clearTimeout(timer));
-    box.addEventListener('pointerleave', arm);
+    // Resting on a message keeps it open, but not a brief one: it may be covering something
+    box.addEventListener('pointerenter', () => { if (stay >= 5000) clearTimeout(timer); });
+    box.addEventListener('pointerleave', () => { if (stay >= 5000) arm(); });
     box.addEventListener('focusin', () => clearTimeout(timer));
     box.addEventListener('focusout', arm);
 
     return {
         hide,
-        show(message, onUndo = null) {
+        show(message, onUndo = null, time = onUndo ? 9000 : 5000) {
             text.textContent = message;
             undo = onUndo;
+            stay = time;
             button.hidden = !onUndo;
             box.hidden = false;
             arm();
@@ -323,7 +326,8 @@ $('sample').addEventListener('click', () => {
         ['needs', 'Medicine', 740], ['savings', 'Goa trip', 2000]
     ];
     Budget.addAll(month.map(([kind, what, value]) => ({ kind, desc: what, amount: value })));
-    Toast.show('Sample month added.', Budget.clear);
+    // Gone quickly, because it sits over the Shake tag
+    Toast.show('Sample month added.', Budget.clear, 3000);
 });
 
 /* The split */
