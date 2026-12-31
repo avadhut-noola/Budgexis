@@ -375,10 +375,12 @@ $('sound').addEventListener('click', () => {
 });
 
 $('pdf').addEventListener('click', async () => {
+    if (!Budget.items.length) return Toast.show('Nothing to report yet. Add an entry first.');
     const button = $('pdf');
     button.disabled = true;
     try {
         await downloadPDF();
+        Toast.show('Report saved to your downloads.');
     } catch {
         Toast.show('The PDF tool could not load. Check your connection and try again.');
     } finally {
