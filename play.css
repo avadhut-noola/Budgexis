@@ -104,3 +104,8 @@
 .broke .lamp { z-index: 0; }
 .stage { position: fixed; z-index: 80; inset: 0; cursor: grab; touch-action: none; }
 .stage.holding { cursor: grabbing; }
+
+@media (max-width: 640px) {
+    /* Its own row, so a longer label does not push the page down */
+    #shake { flex: 1 0 100%; justify-content: flex-start; }
+}
