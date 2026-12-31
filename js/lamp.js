@@ -95,6 +95,18 @@ const Lamp = (() => {
     if (stage === 'pulled') write('Don’t yank it');
     tag.toggleAttribute('hidden', stage === 'blown');
 
+    // Its job is done once the power is back, so it slips off the cord
+    function dropTag() {
+        if (stage !== 'blown' || tag.hasAttribute('hidden')) return;
+        const gone = () => tag.setAttribute('hidden', '');
+        if (calm.matches) return gone();
+        tag.animate([
+            { transform: 'none', opacity: 1, easing: 'cubic-bezier(.5, 0, .9, .5)' },
+            { transform: 'translate(-6px, 60px) rotate(-14deg)', opacity: 1, offset: 0.6 },
+            { transform: 'translate(-10px, 130px) rotate(-24deg)', opacity: 0 }
+        ], { duration: 650, delay: 900, fill: 'forwards' }).finished.then(gone, gone);
+    }
+
     function pulled() {
         const now = performance.now();
         pulls = [...pulls.filter(t => now - t < FUSE_TIME), now];
@@ -179,5 +191,5 @@ const Lamp = (() => {
         bill = now;
     });
 
-    return { apply, isNight, onBlow(fn) { blow = fn; } };
+    return { apply, isNight, dropTag, onBlow(fn) { blow = fn; } };
 })();

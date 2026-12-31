@@ -52,6 +52,7 @@
         dark.hidden = back.hidden = true;
         delete root.dataset.power;
         Lamp.apply(wasNight);
+        Lamp.dropTag();
         Toast.hide();
         Sound.click(420);
         removeEventListener('pointermove', onMove);
