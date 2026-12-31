@@ -1,109 +1,94 @@
-# Budgexis - Smart Budget Tracker
+# Budgexis
+
+A monthly budget you can pick up and move. Add what you earn, then drop each expense into needs, wants or savings and see how close you are to the 50/30/20 rule.
 
 Live: https://avadhut-noola.github.io/Budgexis/
 
-Web application for budget tracking that helps you manage your monthly finances using the proven 50/30/20 budgeting rule.
-Track income, categorize expenses, and visualize your financial health with beautiful progress indicators and comprehensive PDF reports.
+![Budgexis in day mode, with expenses as coins in three bins](docs/day.png)
 
-![Budgexis Banner](https://img.shields.io/badge/Budgexis-Smart%20Budget%20Tracker-4CAF50?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+## How the tray works
 
-## ✨ Features
-### 📊 **Smart Financial Tracking**
-- **Income Management**: Add multiple income sources with detailed descriptions
-- **Expense Categorization**: Organize expenses into Needs, Wants, and Savings
-- **Real-time Calculations**: Automatic updates of totals and balances
-- **Visual Progress Bars**: Track your budget goals with animated progress indicators
+The three bins are as wide as their share of your income: 50, 30 and 20. Each expense is a coin, and its area matches its amount. The dotted line is the goal. The darker level behind the coins shows exactly how much of the goal you have used.
 
-### 🎯 **50/30/20 Budget Rule Integration**
-- **Needs (50%)**: Essential expenses like rent, groceries, utilities
-- **Wants (30%)**: Entertainment, dining out, hobbies
-- **Savings (20%)**: Emergency fund, investments, debt repayment
-- **Goal Tracking**: Visual comparison of actual vs. recommended spending
+- Drag or throw a coin into another bin to change its category.
+- Drag the black handles under the tray to try a different split, such as 60/20/20.
+- Hover over a coin to see its amount and its share of your income.
+- Click a coin to find it in the entries list.
 
-### 📄 **Professional Reporting**
-- **PDF Export**: Generate comprehensive monthly budget reports
-- **Detailed Breakdown**: Income sources, expense categories, and goal analysis
-- **Professional Formatting**: Clean, printable reports for record-keeping
+You can do all of this from the keyboard too. The entries list has a category menu for every expense, and the handles move with the arrow keys.
 
-### 🎨 **Modern User Experience**
-- **Responsive Design**: Works perfectly on desktop, tablet, and mobile
-- **Intuitive Interface**: Clean design with smooth animations
-- **Keyboard Support**: Press Enter to quickly add entries
-- **Visual Feedback**: Color-coded categories and progress indicators
+## Adding entries
 
-## 📱 Usage Guide
+1. Choose income, needs, wants or savings.
+2. Say what it is, such as "Salary" or "Groceries".
+3. Type the amount, or tap banknotes to count it out. Amounts round to the nearest ₹10.
+4. Press Enter or the add button.
 
-### Adding Income
-1. Enter your income source (e.g., "Salary", "Freelance", "Side Hustle")
-2. Input the amount
-3. Click "Add" or press Enter
-4. Watch your total income update automatically
+**PDF report** downloads the month: income, expenses by category, and each goal against what you spent.
 
-### Tracking Expenses
-1. Describe your expense (e.g., "Grocery Shopping", "Netflix Subscription")
-2. Enter the amount
-3. Select category:
-   - **Needs**: Essential living expenses
-   - **Wants**: Discretionary spending
-   - **Savings**: Money set aside for the future
-4. Add to see real-time budget analysis
+Entries are saved in your browser and are not sent anywhere. Removing an entry, moving one or emptying the tray can be undone for a few seconds.
 
-### Understanding Your Budget
-- **Green Progress**: You're within your budget goals
-- **Yellow/Orange**: Approaching budget limits
-- **Red**: Over budget - time to reassess spending
+## Night mode
 
-### Generating Reports
-- Click "📄 Download PDF Report" in the Financial Summary section
-- Get a comprehensive report with all your financial data
-- Perfect for monthly reviews or financial planning
+Pull the lamp cord in the top right corner.
 
-## Upcoming Enhancements
-- [ ] **Data Persistence**: Cloud backup and sync across devices
-- [ ] **Budget Alerts**: Notifications when approaching spending limits
-- [ ] **Charts & Analytics**: Advanced visualizations and spending trends
-- [ ] **Import/Export**: CSV and Excel file support
-- [ ] **Recurring Transactions**: Automatic monthly income/expense entries
-- [ ] **Currency Support**: Multiple currency options
-- [ ] **Dark Mode**: Toggle between light and dark themes
+![Budgexis in night mode](docs/night.png)
 
-## 🤝 Contributing
-Budgexis is an open-source project, and contributions are welcome! Whether you're fixing bugs, adding features, or improving documentation, your help is appreciated.
+## Not useful at all
 
-### How to Contribute
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- **Flip a coin** to decide whether to buy the thing.
+- **Carrom** turns your expenses into carrom men. Your budget stays as it was.
+- **Power cut** turns off the lights and gives you a torch.
+- **Go broke** drops the whole page on the floor so you can throw the pieces around.
 
-### Areas for Contribution
-- **Bug Fixes**: Help identify and fix issues
-- **Feature Development**: Implement items from our roadmap
-- **UI/UX Improvements**: Enhance the user experience
-- **Documentation**: Improve guides and documentation
-- **Testing**: Add unit tests and integration tests
+![The page after going broke](docs/broke.png)
 
-## 📞 Connect & Feedback
-I'm continuously working to improve Budgexis and would love to hear from you!
+Sound is off until you turn it on. If your device asks for reduced motion, coins land without the fall and the page stays up.
 
-### **Get in Touch**
-- [LinkedIn]([https://linkedin.com/in/your-profile](https://www.linkedin.com/in/avadhut-noola))
-- [Email](avdhutnula@gmail.com)
-- [GitHub](https://github.com/avadhut-noola/)
+## Running it
 
-### **Share Your Experience**
-- Found a bug? Open an issue on GitHub
-- Have a feature request? Let's discuss it!
-- Love the app? Star the repository and share with friends
-- Ideas for improvement? I'm all ears!
+There is no build step. Open `index.html`, or serve the folder with any static server.
 
-## License
+| File | What is in it |
+|---|---|
+| `js/store.js` | Entries, totals, the split, and saving to the browser |
+| `js/tray.js` | The coin tray |
+| `js/app.js` | The form, the entries list and undo |
+| `js/report.js` | The PDF report |
+| `js/lamp.js` | Night mode |
+| `js/carrom.js`, `js/toys.js` | The useless part |
 
-This project is licensed under the MIT License
----
+## Ideas for later
 
-**Built with ❤️ for better financial health**
-*Start your journey to financial wellness today with Budgexis!*
+- [ ] Cloud backup and sync across devices
+- [ ] Alerts when a category is close to its limit
+- [ ] Spending trends across months
+- [ ] CSV and Excel import and export
+- [ ] Recurring income and expenses
+- [ ] Other currencies
+
+## Contributing
+
+Bug fixes, features from the list above, design improvements, documentation and tests are all welcome.
+
+1. Fork the repository.
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes and push the branch.
+4. Open a pull request.
+
+Found a bug or want something added? Open an issue.
+
+## Credits
+
+- [Matter.js](https://brm.io/matter-js/) for the physics (MIT)
+- [Number Flow](https://number-flow.barvian.me/) for the rolling numbers (MIT)
+- [Anek Latin](https://github.com/EkType/Anek) by Ek Type (OFL)
+- [Lucide](https://lucide.dev/) for the icons (ISC)
+- [jsPDF](https://github.com/parallax/jsPDF) for the report (MIT)
+- The falling pieces were inspired by [Gravity](https://www.fancycomponents.dev/docs/components/physics/gravity) from Fancy Components
+
+## Contact
+
+Built by Avadhut Noola: [LinkedIn](https://www.linkedin.com/in/avadhut-noola), [GitHub](https://github.com/avadhut-noola/), [email](mailto:avdhutnula@gmail.com)
+
+MIT licensed. See [LICENSE](LICENSE).

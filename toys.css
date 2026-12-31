@@ -1,0 +1,114 @@
+/* The coin, carrom, power cut and go broke */
+.toys { margin-top: 4.5rem; }
+.toys h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 750; font-stretch: 84%; margin-bottom: .8rem; }
+.toys h3 { font-size: 1.4rem; font-weight: 700; }
+.toy {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--rule);
+}
+.toy p { margin-top: .25rem; color: var(--ink-soft); max-width: 52ch; }
+.coin-toy { justify-content: flex-start; padding: 1.5rem 0; }
+
+/* A coin with real thickness: two faces and a stack of edges between them */
+.coin3d {
+    flex: none;
+    width: 116px;
+    height: 116px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    perspective: 620px;
+}
+.coin-body {
+    position: relative;
+    z-index: 5;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: rotate .4s var(--out);
+}
+.coin3d:hover .coin-body { rotate: 1 1 0 16deg; }
+.coin-body span { position: absolute; inset: 0; border-radius: 50%; }
+.coin-body .edge { background: var(--savings-level); }
+.coin-body .edge:nth-child(1) { transform: translateZ(-4px); }
+.coin-body .edge:nth-child(2) { transform: translateZ(-2px); }
+.coin-body .edge:nth-child(4) { transform: translateZ(2px); }
+.coin-body .edge:nth-child(5) { transform: translateZ(4px); }
+.coin-body .face {
+    display: grid;
+    place-items: center;
+    background: var(--savings-coin);
+    border: 7px double var(--savings-level);
+    color: var(--coin-ink);
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    padding-top: .08em;
+    backface-visibility: hidden;
+}
+.coin-body .heads { transform: translateZ(5px); }
+.coin-body .tails { transform: rotateX(180deg) translateZ(5px); font-size: 1.9rem; }
+
+/* Carrom board, laid over the tray */
+.carrom {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--raised);
+}
+.carrom canvas { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: crosshair; }
+.carrom canvas:focus-visible { outline-offset: -6px; }
+.carrom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .5rem .5rem .5rem 1rem;
+    border-top: 3px solid var(--ink);
+}
+.carrom-score { font-weight: 600; line-height: 1.2; }
+
+.mode-exit { position: fixed; z-index: 100; left: 50%; bottom: 1.5rem; translate: -50% 0; min-height: 3.25rem; padding-inline: 1.5rem; }
+
+/* Power cut */
+.dark {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%),
+        rgb(255 214 130 / .1) 0, rgb(255 206 110 / .13) 60px, rgb(120 88 34 / .22) 115px, rgb(40 30 14 / .5) 165px,
+        rgb(12 12 9 / .82) 215px, rgb(4 6 6 / .955) 270px, rgb(4 6 6 / .975) 320px);
+    transition: opacity .25s;
+}
+.dark ~ .mode-exit { background: #EFE49A; border-color: #EFE49A; color: #10201C; }
+.dark ~ .mode-exit:hover { background: #FBF5CC; }
+
+/* Go broke */
+.broke, .broke body { overflow: hidden; }
+.broke .tray { overflow: visible; background: none; }
+.broke .well, .mending .well { visibility: hidden; }
+.rubble canvas { position: fixed; z-index: 2; pointer-events: none; border-radius: 3px; }
+.broke [data-falls] { position: relative; z-index: 1; transition: none; }
+.broke .lamp { z-index: 0; }
+.stage { position: fixed; z-index: 80; inset: 0; cursor: grab; touch-action: none; }
+.stage.holding { cursor: grabbing; }
+
+@media (max-width: 640px) {
+    .toy { align-items: flex-start; flex-direction: column; }
+    .coin-toy { align-items: center; flex-direction: row; gap: 1.25rem; }
+    .coin3d { width: 92px; height: 92px; }
+    .coin-body .face { font-size: 2.6rem; }
+    .coin-body .tails { font-size: 1.5rem; }
+}
