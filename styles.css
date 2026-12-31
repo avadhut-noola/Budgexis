@@ -178,13 +178,13 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
 }
 
 /* The lamp. By day it is lit, with its light drawn around it. At night it is only an outline. */
-.bar:has(.lamp) { padding-right: 108px; }
+.bar:has(.lamp) { padding-right: 116px; }
 .lamp {
     position: absolute;
     z-index: 20;
     top: 0;
     right: 0;
-    width: 92px;
+    width: 100px;
     height: 112px;
     padding: 0;
     border: 0;
@@ -198,21 +198,26 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     position: absolute;
     top: 0;
     left: 0;
-    width: 96px;
+    width: 100px;
     height: 200px;
     overflow: visible;
     pointer-events: none;
 }
 .lamp path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lamp .cap { fill: var(--ink); }
+.lamp .holder, .lamp .switch { fill: var(--ink); }
+.lamp .brass { fill: #C99A3B; }
+.lamp .thread { stroke-width: 1.5; }
 .lamp .pull path { fill: var(--savings); }
-.lamp .fixture { transform-origin: 40px 0; }
+.lamp .fixture { transform-origin: 36px 0; }
 .lamp .glass { fill: #FFDD57; transition: fill .3s; }
-.lamp .filament { stroke-width: 1.5; }
+.lamp .filament { stroke-width: 1.4; }
+.lamp .shine { stroke: #FFF8DC; stroke-width: 2.5; }
 .lamp .rays path { stroke-width: 2.5; stroke-dasharray: 9; transition: stroke-dashoffset .45s .25s var(--out); }
 .lamp:hover .rays path { stroke-width: 3.5; }
 [data-theme="night"] .lamp .glass, [data-power="off"] .lamp .glass { fill: transparent; }
 [data-theme="night"] .lamp .rays path, [data-power="off"] .lamp .rays path { stroke-dashoffset: 9; opacity: 0; }
+[data-theme="night"] .lamp :is(.brass, .pull path), [data-power="off"] .lamp .brass { fill: var(--ground); }
+[data-theme="night"] .lamp .shine, [data-power="off"] .lamp .shine { stroke: var(--ink-soft); stroke-width: 1.5; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 

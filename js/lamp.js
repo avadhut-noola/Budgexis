@@ -2,9 +2,9 @@
 // Keep yanking the cord and the fuse goes (see powercut.js).
 const Lamp = (() => {
     const KEY = 'budgexis:theme';
-    const REST = 72;                // where the pull hangs, in px below the page edge
+    const REST = 74;                // where the pull hangs, in px below the page edge
     const TRIGGER = 30;             // how far down counts as a pull
-    const CORD = { x: 74, y: 24 };  // where the cord leaves the lamp
+    const CORD = { x: 82, y: 8 };   // where the cord leaves its switch
     const FUSE = 4;                 // this many pulls...
     const FUSE_TIME = 6000;         // ...within this long blow it
     const root = document.documentElement;
@@ -30,7 +30,7 @@ const Lamp = (() => {
         cord.setAttribute('d', `M${CORD.x} ${CORD.y} Q${CORD.x + pos.x * 0.25 - vel.x * 1.6} ${CORD.y + drop * 0.55} ${CORD.x + pos.x} ${pos.y}`);
         pull.setAttribute('transform', `translate(${pos.x} ${pos.y}) rotate(${-pos.x * 0.7} ${CORD.x} 0)`);
         // The bulb rocks a little on its wire
-        fixture.setAttribute('transform', `rotate(${-pos.x * 0.12 - vel.x * 0.5} 40 0)`);
+        fixture.setAttribute('transform', `rotate(${-pos.x * 0.12 - vel.x * 0.5} 36 0)`);
     }
 
     function tick() {
@@ -90,8 +90,8 @@ const Lamp = (() => {
         Sound.click(night ? 220 : 420);
         if (calm.matches || !document.startViewTransition) return apply(night);
         const box = lamp.getBoundingClientRect();
-        const x = box.left + 40;
-        const y = Math.max(0, box.top + 46);
+        const x = box.left + 36;
+        const y = Math.max(0, box.top + 62);
         const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
         document.startViewTransition(() => apply(night)).ready.then(() => {
             root.animate(
@@ -113,7 +113,7 @@ const Lamp = (() => {
         if (Math.hypot(x, y - REST) > 5) grab.moved = true;
         // The cord gives less the further it is pulled
         const down = y - REST;
-        pos.x = Math.max(-46, Math.min(16, x * 0.8));
+        pos.x = Math.max(-46, Math.min(12, x * 0.8));
         pos.y = REST + (down > 0 ? 95 * (1 - Math.exp(-down / 95)) : down * 0.3);
         draw();
     });

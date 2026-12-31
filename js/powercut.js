@@ -35,7 +35,7 @@
     function cut() {
         wasNight = Lamp.isNight();
         const box = $('lamp').getBoundingClientRect();
-        Object.assign(at, { x: box.left + 40, y: box.top + 46 });
+        Object.assign(at, { x: box.left + 36, y: box.top + 62 });
         // A torch needs something light to shine on
         Lamp.apply(false);
         root.dataset.power = 'off';
