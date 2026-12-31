@@ -18,6 +18,7 @@
         })();
     </script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="toys.css">
 </head>
 <body>
     <svg hidden>
@@ -163,6 +164,43 @@
             </section>
         </main>
 
+        <section class="toys" aria-labelledby="toys-title">
+            <h2 id="toys-title" data-falls>Not useful at all</h2>
+            <div class="toy coin-toy" data-falls>
+                <button class="coin3d" id="coin" type="button" aria-label="Flip a coin">
+                    <span class="coin-body" aria-hidden="true">
+                        <span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span>
+                        <span class="face heads">₹</span>
+                        <span class="face tails">wait</span>
+                    </span>
+                </button>
+                <div>
+                    <h3>Should I buy it?</h3>
+                    <p id="coin-says" aria-live="polite">Flip the coin. Heads you buy it, tails you wait a day.</p>
+                </div>
+            </div>
+            <div class="toy" data-falls>
+                <div>
+                    <h3>Carrom</h3>
+                    <p>Flick your expenses into the corner pockets. Your real budget stays put.</p>
+                </div>
+                <button class="btn" id="carrom-start" type="button">Play carrom</button>
+            </div>
+            <div class="toy" data-falls>
+                <div>
+                    <h3>Power cut</h3>
+                    <p>The lights go out and you get a torch.</p>
+                </div>
+                <button class="btn" id="powercut-start" type="button">Cut the power</button>
+            </div>
+            <div class="toy" data-falls>
+                <div>
+                    <h3>Go broke</h3>
+                    <p>The whole page falls apart. Throw the pieces around.</p>
+                </div>
+                <button class="btn" id="broke-start" type="button">Go broke</button>
+            </div>
+        </section>
 
         <footer class="foot" data-falls>
             <p>Built by <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank" rel="noopener">Avadhut Noola</a></p>
@@ -187,5 +225,7 @@
     <script src="js/report.js"></script>
     <script src="js/app.js"></script>
     <script src="js/lamp.js"></script>
+    <script src="js/carrom.js"></script>
+    <script src="js/toys.js"></script>
 </body>
 </html>
