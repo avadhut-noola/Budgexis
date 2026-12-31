@@ -163,6 +163,17 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     padding: 1.5rem 0 1.25rem;
 }
 .wordmark { font-size: 2rem; font-weight: 800; font-stretch: 125%; letter-spacing: -.02em; }
+/* A coin cut 50, 30 and 20 wide, like the tray */
+.logo {
+    width: 1.12em;
+    height: 1.12em;
+    margin-right: .3em;
+    vertical-align: -.22em;
+    overflow: visible;
+    stroke: var(--ink);
+    stroke-width: 2.8;
+    stroke-linejoin: round;
+}
 .month { color: var(--ink-soft); font-size: 1.15rem; }
 .bar-actions { display: flex; margin-left: auto; align-self: center; }
 

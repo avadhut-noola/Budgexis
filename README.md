@@ -1,4 +1,4 @@
-# Budgexis
+# <img src="icons/logo.svg" alt="" width="36" align="top"> Budgexis
 
 A monthly budget you can pick up and move. Add what you earn, then drop each expense into needs, wants or savings and see how close you are to the 50/30/20 rule.
 
@@ -60,6 +60,7 @@ There is no build step. Open `index.html`, or serve the folder with any static s
 | `js/carrom.js` | Carrom on the tray |
 | `js/coin.js` | The coin in the form |
 | `js/collapse.js` | Shaking the tray until the page breaks |
+| `icons/` | The logo, and a simpler cut of it for browser tabs |
 
 ## Ideas for later
 
