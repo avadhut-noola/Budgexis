@@ -13,8 +13,8 @@
         (() => {
             let saved = null;
             try { saved = localStorage.getItem('budgexis:theme'); } catch { /* storage refused */ }
-            const night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.dataset.theme = night ? 'night' : 'day';
+            // Day, unless this visitor pulled the cord last time
+            document.documentElement.dataset.theme = saved === 'night' ? 'night' : 'day';
         })();
     </script>
     <link rel="stylesheet" href="styles.css">
