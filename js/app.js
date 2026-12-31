@@ -215,6 +215,7 @@ function renderForm() {
     const kind = kindNow();
     desc.placeholder = PLACEHOLDERS[kind];
     $('add').textContent = kind === 'income' ? 'Add income' : `Add to ${kind}`;
+    $('flip').hidden = kind !== 'wants';
 }
 
 function renderAmount() {

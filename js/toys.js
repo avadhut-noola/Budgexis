@@ -1,36 +1,4 @@
-// The coin, the power cut and going broke. None of them touch the budget.
-
-/* Coin */
-(() => {
-    const body = document.querySelector('.coin-body');
-    const says = $('coin-says');
-    let angle = 0;
-    let busy = false;
-
-    $('coin').addEventListener('click', async () => {
-        if (busy) return;
-        busy = true;
-        const heads = Math.random() < 0.5;
-        const from = angle;
-        const facing = heads ? 0 : 180;
-        angle = Math.ceil((angle + 1440 - facing) / 360) * 360 + facing;
-        if (!calm.matches) {
-            says.textContent = 'In the air.';
-            Sound.clink(14, 5);
-            const lift = [0, -150, 0];
-            await body.animate([
-                { transform: `translateY(${lift[0]}px) rotateX(${from}deg)`, easing: 'cubic-bezier(.2, .6, .4, 1)' },
-                { transform: `translateY(${lift[1]}px) rotateX(${(from + angle) / 2}deg) rotateZ(12deg)`, easing: 'cubic-bezier(.6, 0, .8, .4)' },
-                { transform: `translateY(${lift[2]}px) rotateX(${angle}deg)` }
-            ], { duration: 950 }).finished;
-            Sound.clink(26, 8);
-        }
-        angle %= 360;
-        body.style.transform = `rotateX(${angle}deg)`;
-        says.textContent = heads ? 'Heads. Buy it.' : 'Tails. Wait a day and see if you still want it.';
-        busy = false;
-    });
-})();
+// The power cut and going broke. Neither touches the budget.
 
 /* Power cut: the page goes dark and a torch follows the pointer */
 const PowerCut = (() => {
