@@ -1,213 +1,336 @@
-// Monthly PDF report. jsPDF is fetched the first time someone asks for a report.
-const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-const JSPDF_HASH = 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk';
+// The PDF report: the tray, drawn for paper, with every entry underneath.
+// jsPDF and the report's fonts are fetched the first time someone asks for a report.
+const downloadPDF = (() => {
+    const JSPDF = {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+        integrity: 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',
+        crossOrigin: 'anonymous'
+    };
+    const SITE = 'https://avadhut-noola.github.io/Budgexis/';
 
-function loadJsPDF() {
-    if (window.jspdf) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = JSPDF_URL;
-        script.integrity = JSPDF_HASH;
-        script.crossOrigin = 'anonymous';
-        script.onload = resolve;
-        script.onerror = () => {
-            script.remove();
-            reject(new Error('jsPDF did not load'));
-        };
-        document.head.append(script);
-    });
-}
+    // A4, in millimetres
+    const PAGE = { w: 210, h: 297, margin: 18, bottom: 276 };
+    const WIDTH = PAGE.w - PAGE.margin * 2;
+    const HEAD = 27;                // the part of a bin that holds its figures
+    const WELL = 60;                // the part that holds its coins
+    const GUTTER = 1.2;
+    const ROW = 6.4;
+    const PT = 72 / 25.4;           // points in a millimetre
 
-async function downloadPDF() {
-    await loadJsPDF();
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+    // The day colours, whatever the page is showing, because paper is white
+    const INK = '#16221F';
+    const SOFT = '#465450';
+    const RULE = '#B9C2B8';
+    const BINS = {
+        needs: { field: '#45B4D6', level: '#2D9ABD', coin: '#DFF4FB' },
+        wants: { field: '#E77BB0', level: '#DB5D9A', coin: '#FDE6F0' },
+        savings: { field: '#D3BE2F', level: '#BBA51B', coin: '#FBF5CC' }
+    };
 
-    const now = new Date();
-    const { month: currentMonth, year: currentYear } = Budget.monthLabel();
-
-    const incomeItems = Budget.income;
-    const expenseItems = Budget.expenses.map(item => ({ ...item, category: item.kind }));
-    const { income: totalIncome, expenses: totalExpenses, net: netBalance, cats } = Budget.totals();
-    const { needs, wants, savings } = Budget.split;
-    const needsTotal = cats.needs.actual;
-    const wantsTotal = cats.wants.actual;
-    const savingsTotal = cats.savings.actual;
-
-    // Fixed currency formatting function for PDF (removes ₹ symbol to avoid encoding issues)
-    function formatCurrencyForPDF(amount) {
-        return `Rs. ${amount.toLocaleString('en-IN')}`;
-    }
-
-    // Page settings
-    const pageHeight = 280; // Usable page height
-    const marginBottom = 30; // Bottom margin for footer
-    let yPos = 30; // Starting Y position
-
-    // Function to check if new page is needed
-    function checkPageBreak(requiredSpace) {
-        if (yPos + requiredSpace > pageHeight - marginBottom) {
-            doc.addPage();
-            yPos = 20; // Reset Y position for new page
-            return true;
-        }
-        return false;
-    }
-
-    // Function to add styled heading
-    function addStyledHeading(text, size, color = [0, 0, 0], underline = false) {
-        checkPageBreak(25);
-        doc.setFontSize(size);
-        doc.setTextColor(color[0], color[1], color[2]);
-        doc.setFont("helvetica", "bold");
-        doc.text(text, 20, yPos);
-        
-        if (underline) {
-            const textWidth = doc.getTextWidth(text);
-            doc.setDrawColor(color[0], color[1], color[2]);
-            doc.setLineWidth(0.5);
-            doc.line(20, yPos + 2, 20 + textWidth, yPos + 2);
-        }
-        
-        yPos += 15;
-    }
-
-    // Function to add normal text
-    function addText(text, size = 12, color = [0, 0, 0], bold = false) {
-        checkPageBreak(15);
-        doc.setFontSize(size);
-        doc.setTextColor(color[0], color[1], color[2]);
-        doc.setFont("helvetica", bold ? "bold" : "normal");
-        doc.text(text, 20, yPos);
-        yPos += 15;
-    }
-
-    // Function to add indented text
-    function addIndentedText(text, size = 11, color = [0, 0, 0]) {
-        checkPageBreak(15);
-        doc.setFontSize(size);
-        doc.setTextColor(color[0], color[1], color[2]);
-        doc.setFont("helvetica", "normal");
-        doc.text(text, 25, yPos);
-        yPos += 15;
-    }
-
-    // PDF Header with styling
-    addStyledHeading('MONTHLY BUDGET REPORT', 22, [52, 73, 94], true);
-    
-    doc.setFontSize(14);
-    doc.setTextColor(100, 100, 100);
-    doc.setFont("helvetica", "italic");
-    doc.text(`${currentMonth} ${currentYear}`, 20, yPos);
-    yPos += 25;
-
-    // Summary Section with styled header
-    addStyledHeading('FINANCIAL SUMMARY', 18, [41, 128, 185], true);
-    
-    // Summary with better formatting
-    addText(`Total Income: ${formatCurrencyForPDF(totalIncome)}`, 12, [46, 125, 50], true);
-    addText(`Total Expenses: ${formatCurrencyForPDF(totalExpenses)}`, 12, [231, 76, 60], true);
-    
-    // Net balance with color coding
-    const balanceColor = netBalance >= 0 ? [46, 125, 50] : [231, 76, 60];
-    addText(`Net Balance: ${formatCurrencyForPDF(netBalance)}`, 12, balanceColor, true);
-    
-    yPos += 10;
-
-    // Income Details with styled header
-    addStyledHeading('INCOME DETAILS', 16, [46, 125, 50], true);
-    
-    if (incomeItems.length > 0) {
-        incomeItems.forEach(item => {
-            addIndentedText(`• ${item.desc}: ${formatCurrencyForPDF(item.amount)}`);
+    function load(ready, props) {
+        if (ready()) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const script = Object.assign(document.createElement('script'), props);
+            script.onload = resolve;
+            script.onerror = () => {
+                script.remove();
+                reject(new Error(`${props.src} did not load`));
+            };
+            document.head.append(script);
         });
-    } else {
-        addIndentedText('No income entries', 11, [128, 128, 128]);
     }
 
-    yPos += 10;
+    /* Text. The PDF fonts hold Latin letters and ₹. Anything else, such as Hindi or
+       an emoji, is drawn by the browser and placed as a small picture. */
+    const PLAIN = /^[\u0020-\u007e\u00a0-\u00ff₹–—‘’“”…•−]*$/;
+    const CSS_WEIGHT = { normal: 450, bold: 750 };
+    let doc;
+    const brush = document.createElement('canvas').getContext('2d');
 
-    // Expense Details with styled header
-    addStyledHeading('EXPENSE DETAILS', 16, [231, 76, 60], true);
+    function setFont(size, style = 'normal', family = 'Anek') {
+        doc.setFont(family, style);
+        doc.setFontSize(size);
+    }
 
-    if (expenseItems.length > 0) {
-        // Group expenses by category for better organization
-        const expensesByCategory = {
-            needs: expenseItems.filter(item => item.category === 'needs'),
-            wants: expenseItems.filter(item => item.category === 'wants'),
-            savings: expenseItems.filter(item => item.category === 'savings')
-        };
+    function brushFont(px) {
+        brush.font = `${CSS_WEIGHT[doc.getFont().fontStyle]} ${px}px "Anek Latin", "Nirmala UI", sans-serif`;
+    }
 
-        // Display expenses by category
-        Object.keys(expensesByCategory).forEach(category => {
-            if (expensesByCategory[category].length > 0) {
-                const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
-                addText(`${categoryName}:`, 12, [0, 0, 0], true);
-                
-                expensesByCategory[category].forEach(item => {
-                    addIndentedText(`• ${item.desc}: ${formatCurrencyForPDF(item.amount)}`);
-                });
-                yPos += 5;
+    function widthOf(text) {
+        if (PLAIN.test(text)) return doc.getTextWidth(text);
+        brushFont(100);
+        return brush.measureText(text).width / 100 * doc.getFontSize() / PT;
+    }
+
+    function put(text, x, y, { align = 'left', color = INK } = {}) {
+        if (PLAIN.test(text)) {
+            doc.setTextColor(color);
+            doc.text(text, x, y, { align });
+            return;
+        }
+        const w = widthOf(text);
+        const size = doc.getFontSize() / PT;
+        const px = 96;              // canvas pixels for one line of type
+        brushFont(px);
+        brush.canvas.width = Math.ceil(brush.measureText(text).width);
+        brush.canvas.height = px * 1.6;
+        brushFont(px);
+        brush.fillStyle = color;
+        brush.fillText(text, 0, px * 1.15);
+        const left = { left: x, center: x - w / 2, right: x - w }[align];
+        doc.addImage(brush.canvas.toDataURL('image/png'), 'PNG', left, y - size * 1.15, w, size * 1.6);
+    }
+
+    function shorten(text, width) {
+        if (widthOf(text) <= width) return text;
+        let letters = [...text];
+        while (letters.length > 1 && widthOf(`${letters.join('')}…`) > width) letters.pop();
+        return `${letters.join('').trimEnd()}…`;
+    }
+
+    function wrap(text, width) {
+        const lines = [];
+        let line = '';
+        for (const word of text.split(/\s+/)) {
+            const next = line ? `${line} ${word}` : word;
+            if (line && widthOf(next) > width) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = next;
             }
-        });
-    } else {
-        addIndentedText('No expense entries', 11, [128, 128, 128]);
+        }
+        lines.push(line);
+        return lines.map(l => shorten(l, width));
     }
 
-    yPos += 10;
+    // Set the largest size that fits, for amounts in narrow bins
+    function fit(text, width, size, style) {
+        setFont(size, style);
+        const w = widthOf(text);
+        if (w > width) setFont(size * width / w, style);
+    }
 
-    // Budget Goals Analysis with styled header
-    addStyledHeading(`BUDGET GOALS ANALYSIS (${needs}/${wants}/${savings} Rule)`, 16, [255, 152, 0], true);
+    /* The tray, with coins dropped by the same physics as the one on screen */
+    function dropCoins(items, width, radius) {
+        const { Engine, Composite, Bodies } = Matter;
+        const SCALE = 6;            // the physics works best with bodies tens of units wide
+        const [w, h] = [width * SCALE, WELL * SCALE];
+        const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+        const wall = (x, y, ww, hh) => Bodies.rectangle(x, y, ww, hh, { isStatic: true });
+        Composite.add(engine.world, [wall(w / 2, h + 100, w + 400, 200), wall(-100, 0, 200, 20000), wall(w + 100, 0, 200, 20000)]);
+        const coins = [...items].sort((a, b) => b.amount - a.amount).map((item, i) => {
+            const r = Math.min(radius(item), width * 0.47) * SCALE;
+            // Step across the bin by the golden ratio, so coins spread without being random
+            const x = r + ((i * 0.618 + 0.2) % 1) * (w - 2 * r);
+            const body = Bodies.circle(x, -r - i * 60, r, { restitution: 0.2, friction: 0.2, frictionAir: 0.012 });
+            return { item, body };
+        });
+        Composite.add(engine.world, coins.map(c => c.body));
+        const steps = 420 + coins.length * 12;
+        for (let i = 0; i < steps; i++) Engine.update(engine, 1000 / 60);
+        return coins.map(({ item, body }) => ({
+            item, x: body.position.x / SCALE, y: body.position.y / SCALE, r: body.circleRadius / SCALE
+        }));
+    }
 
-    const needsGoal = cats.needs.goal;
-    const wantsGoal = cats.wants.goal;
-    const savingsGoal = cats.savings.goal;
+    function drawCoin({ item, x, y, r }, color) {
+        doc.setFillColor(color);
+        doc.setDrawColor(INK);
+        doc.setLineWidth(0.15);
+        doc.circle(x, y, r - 0.1, 'FD');
+        if (r < 1.6) return;
+        if (r < 6.8) {
+            setFont(Math.min(r * 2.5, 13), 'bold');
+            put([...item.desc][0].toUpperCase(), x, y + r * 0.3, { align: 'center' });
+            return;
+        }
+        const size = Math.max(6.5, Math.min(r * 0.8, 13));
+        const line = size / PT * 1.1;
+        setFont(size);
+        const most = r > 9 ? 2 : 1;
+        const lines = wrap(item.desc, r * 1.6);
+        const name = lines.slice(0, most);
+        if (lines.length > most) name[most - 1] = shorten(`${name[most - 1]} ${lines[most]}`, r * 1.6);
+        let ty = y - (name.length - 1) * line / 2 + line * -0.15;
+        for (const part of name) {
+            setFont(size);
+            put(part, x, ty, { align: 'center' });
+            ty += line;
+        }
+        fit(formatCurrency(item.amount), r * 1.75, size, 'bold');
+        put(formatCurrency(item.amount), x, ty, { align: 'center' });
+    }
 
-    // Needs analysis
-    const needsPercentage = cats.needs.percent;
-    addText(`Needs (${needs}% Goal):`, 12, [0, 0, 0], true);
-    addIndentedText(`Target: ${formatCurrencyForPDF(needsGoal)}`);
-    addIndentedText(`Actual: ${formatCurrencyForPDF(needsTotal)} (${needsPercentage}%)`);
-    addIndentedText(`Status: ${needsTotal <= needsGoal ? 'Within Budget' : 'Over Budget'}`, 11, needsTotal <= needsGoal ? [46, 125, 50] : [231, 76, 60]);
-    
-    yPos += 5;
+    function drawTray(top, { income, expenses, cats }) {
+        // Same rule as on screen: a coin's area matches its amount, and a bin that
+        // has met its goal is full to the line. The line drops if a bin is far over.
+        const worst = Math.max(...Budget.CATS.map(c => (cats[c].goal > 0 ? cats[c].actual / cats[c].goal : 0)));
+        const lineH = WELL * Math.max(0.15, Math.min(0.62, 0.92 / Math.max(worst, 0.01)));
+        const base = income > 0 ? income : Math.max(expenses * 1.4, 1000);
+        const radius = item => Math.max(1.4, Math.min(Math.sqrt(item.amount / base * WIDTH * lineH * 0.8 / Math.PI), WELL * 0.4));
+        const well = top + HEAD;
+        const floor = well + WELL;
 
-    // Wants analysis
-    const wantsPercentage = cats.wants.percent;
-    addText(`Wants (${wants}% Goal):`, 12, [0, 0, 0], true);
-    addIndentedText(`Target: ${formatCurrencyForPDF(wantsGoal)}`);
-    addIndentedText(`Actual: ${formatCurrencyForPDF(wantsTotal)} (${wantsPercentage}%)`);
-    addIndentedText(`Status: ${wantsTotal <= wantsGoal ? 'Within Budget' : 'Over Budget'}`, 11, wantsTotal <= wantsGoal ? [46, 125, 50] : [231, 76, 60]);
-    
-    yPos += 5;
+        let x = PAGE.margin;
+        for (const c of Budget.CATS) {
+            const share = Budget.split[c];
+            const full = WIDTH * share / 100;
+            const left = x + (c === 'needs' ? 0 : GUTTER / 2);
+            const width = full - (c === 'wants' ? GUTTER : GUTTER / 2);
+            const pad = Math.min(4, width * 0.1);
+            const room = width - pad * 2;
+            const { actual, goal } = cats[c];
 
-    // Savings analysis
-    const savingsPercentage = cats.savings.percent;
-    addText(`Savings (${savings}% Goal):`, 12, [0, 0, 0], true);
-    addIndentedText(`Target: ${formatCurrencyForPDF(savingsGoal)}`);
-    addIndentedText(`Actual: ${formatCurrencyForPDF(savingsTotal)} (${savingsPercentage}%)`);
-    addIndentedText(`Status: ${savingsTotal >= savingsGoal ? 'Goal Achieved' : 'Below Goal'}`, 11, savingsTotal >= savingsGoal ? [46, 125, 50] : [231, 76, 60]);
+            doc.setFillColor(BINS[c].field);
+            doc.rect(left, top, width, HEAD + WELL, 'F');
+            if (goal > 0) {
+                const level = Math.min(actual / goal * lineH, WELL);
+                doc.setFillColor(BINS[c].level);
+                doc.rect(left, floor - level, width, level, 'F');
+                doc.setDrawColor(INK);
+                doc.setLineWidth(0.35);
+                doc.setLineDashPattern([0.6, 1.3], 0);
+                doc.line(left + 1, floor - lineH, left + width - 1, floor - lineH);
+                doc.setLineDashPattern([], 0);
+            }
 
-    // Footer - Always at the bottom of the last page
-    const totalPages = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i);
-        
-        // Add page number
-        doc.setFontSize(10);
-        doc.setTextColor(128, 128, 128);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Page ${i} of ${totalPages}`, 180, 285);
-        
-        // Add footer only on last page
-        if (i === totalPages) {
-            doc.setFontSize(10);
-            doc.setTextColor(128, 128, 128);
-            doc.text(`Generated on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`, 20, 285);
-            doc.text('Created with Monthly Budget Tracker by Avadhut Noola', 20, 295);
+            const status = statusFor(c, cats[c]);
+            fit(NAMES[c], room, 12, 'bold');
+            put(NAMES[c], left + pad, top + 6.6);
+            fit(formatCurrency(actual), room, 15, 'bold');
+            put(formatCurrency(actual), left + pad, top + 13.2);
+            const target = `of ${formatCurrency(goal)}${width > 30 ? ` (${share}%)` : ''}`;
+            fit(target, room, 9.5);
+            put(target, left + pad, top + 18);
+            if (status) {
+                fit(status.text, room, 9.5, 'bold');
+                put(status.text, left + pad, top + 22.6);
+            }
+
+            const items = Budget.expenses.filter(i => i.kind === c);
+            for (const coin of dropCoins(items, width, radius)) {
+                const placed = { ...coin, x: coin.x + left, y: coin.y + well };
+                // Leave out what a badly overfull bin would push over its own figures
+                if (placed.y - placed.r > well) drawCoin(placed, BINS[c].coin);
+            }
+            x += full;
+        }
+        return floor;
+    }
+
+    /* Entries, in two columns that each run on to the next page if they need to */
+    function drawColumn(x, width, top, groups, income) {
+        let page = 1;
+        let y = top;
+        const next = () => {
+            page++;
+            if (page > doc.getNumberOfPages()) doc.addPage();
+            else doc.setPage(page);
+            y = PAGE.margin + 6;
+        };
+        const heading = (kind, total, again) => {
+            setFont(12.5, 'bold');
+            const sum = formatCurrency(total);
+            put(again ? `${NAMES[kind]}, continued` : NAMES[kind], x, y);
+            if (!again) {
+                const after = x + widthOf(NAMES[kind]) + 2.2;
+                put(sum, x + width, y, { align: 'right' });
+                if (kind !== 'income' && income > 0) {
+                    setFont(9.5);
+                    put(`${(total / income * 100).toFixed(1)}% of income`, after, y, { color: SOFT });
+                }
+            }
+            doc.setDrawColor(INK);
+            doc.setLineWidth(0.4);
+            doc.line(x, y + 2.2, x + width, y + 2.2);
+            y += 8.2;
+        };
+
+        doc.setPage(1);
+        for (const kind of groups) {
+            const items = Budget.items.filter(i => i.kind === kind);
+            const total = items.reduce((sum, i) => sum + i.amount, 0);
+            // Keep a heading with at least two of its rows
+            if (y + 8.2 + ROW * Math.min(items.length, 2) > PAGE.bottom) next();
+            heading(kind, total);
+            if (!items.length) {
+                setFont(10.5);
+                put('Nothing this month', x, y, { color: SOFT });
+                y += ROW;
+            }
+            items.forEach((item, i) => {
+                setFont(10.5);
+                const amount = formatCurrency(item.amount);
+                const lines = wrap(item.desc, width - widthOf(amount) - 5);
+                const height = ROW + (lines.length - 1) * 4.6;
+                let first = i === 0;
+                if (y + height - ROW > PAGE.bottom) {
+                    first = true;
+                    next();
+                    heading(kind, total, true);
+                    setFont(10.5);
+                }
+                if (!first) {
+                    doc.setDrawColor(RULE);
+                    doc.setLineWidth(0.15);
+                    doc.line(x, y - 4.4, x + width, y - 4.4);
+                }
+                put(amount, x + width, y, { align: 'right' });
+                lines.forEach((line, n) => put(line, x, y + n * 4.6));
+                y += height;
+            });
+            y += 6;
         }
     }
 
-    // Save the PDF
-    doc.save(`Budget-Report-${currentMonth}-${currentYear}.pdf`);
-}
+    function drawFooters() {
+        const pages = doc.getNumberOfPages();
+        const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+        for (let i = 1; i <= pages; i++) {
+            doc.setPage(i);
+            setFont(9);
+            doc.setTextColor(SOFT);
+            doc.textWithLink('Budgexis', PAGE.margin, PAGE.h - 11, { url: SITE });
+            put(`by Avadhut Noola. Made on ${today}.`, PAGE.margin + widthOf('Budgexis '), PAGE.h - 11, { color: SOFT });
+            if (pages > 1) put(`${i} of ${pages}`, PAGE.w - PAGE.margin, PAGE.h - 11, { align: 'right', color: SOFT });
+        }
+    }
+
+    return async function downloadPDF() {
+        await Promise.all([
+            load(() => window.jspdf, JSPDF),
+            load(() => typeof REPORT_FONTS !== 'undefined', { src: 'fonts/report-fonts.js' })
+        ]);
+        doc = new window.jspdf.jsPDF({ compress: true });
+        for (const [name, family, style] of [['normal', 'Anek', 'normal'], ['bold', 'Anek', 'bold'], ['wide', 'Anek Wide', 'normal']]) {
+            doc.addFileToVFS(`anek-${name}.ttf`, REPORT_FONTS[name]);
+            doc.addFont(`anek-${name}.ttf`, family, style);
+        }
+
+        const { month, year } = Budget.monthLabel();
+        const totals = Budget.totals();
+        const { income, expenses, net } = totals;
+        doc.setProperties({ title: `Budget for ${month} ${year}`, creator: 'Budgexis' });
+
+        setFont(15, 'normal', 'Anek Wide');
+        put('Budgexis', PAGE.margin, 23);
+        setFont(12);
+        put(`${month} ${year}`, PAGE.w - PAGE.margin, 23, { align: 'right', color: SOFT });
+
+        const headline = `${formatCurrency(Math.abs(net))} ${net < 0 ? 'overspent' : 'left to place'}`;
+        fit(headline, WIDTH, 34, 'bold');
+        put(headline, PAGE.margin, 43);
+        setFont(12);
+        put(`${formatCurrency(income)} came in. ${formatCurrency(expenses)} is spent or saved.`, PAGE.margin, 51, { color: SOFT });
+
+        const under = drawTray(59, totals) + 13;
+        const gap = 12;
+        const column = (WIDTH - gap) / 2;
+        drawColumn(PAGE.margin, column, under, ['income', 'needs'], income);
+        drawColumn(PAGE.margin + column + gap, column, under, ['wants', 'savings'], income);
+        drawFooters();
+
+        doc.save(`Budget-Report-${month}-${year}.pdf`);
+    };
+})();

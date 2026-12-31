@@ -6,19 +6,21 @@
     <title>Budgexis - Smart Budget Tracker</title>
     <meta name="description" content="A 50/30/20 budget you can pick up and move. Add your income, then drop each expense into needs, wants or savings.">
     <meta name="theme-color" content="#E4E8E0">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2345B4D6' d='M0 0h50v100H0z'/%3E%3Cpath fill='%23E0609F' d='M50 0h30v100H50z'/%3E%3Cpath fill='%23C9B21E' d='M80 0h20v100H80z'/%3E%3C/svg%3E">
+    <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="icons/favicon.svg" sizes="any" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
     <script>
         // Set the theme before the first paint so night mode never flashes white
         (() => {
             let saved = null;
             try { saved = localStorage.getItem('budgexis:theme'); } catch { /* storage refused */ }
-            const night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.dataset.theme = night ? 'night' : 'day';
+            // Day, unless this visitor pulled the cord last time
+            document.documentElement.dataset.theme = saved === 'night' ? 'night' : 'day';
         })();
     </script>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="toys.css">
+    <link rel="stylesheet" href="play.css">
 </head>
 <body>
     <svg hidden>
@@ -35,7 +37,7 @@
 
     <div class="page">
         <header class="bar">
-            <h1 class="wordmark" data-falls>Budgexis</h1>
+            <h1 class="wordmark" data-falls><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path fill="#45B4D6" d="M42.8 1.9A48.63 48.63 0 0 0 42.8 98.1Z"/><path fill="#E77BB0" d="M50.0 1.37A48.63 48.63 0 0 1 73.37 7.35L73.37 92.65A48.63 48.63 0 0 1 50.0 98.63Z"/><path fill="#D3BE2F" d="M80.27 11.93A48.63 48.63 0 0 1 80.27 88.07Z"/></svg>Budgexis</h1>
             <p class="month" id="current-month" data-falls></p>
             <div class="bar-actions">
                 <button class="btn quiet" id="sound" type="button" aria-pressed="false" data-falls>
@@ -46,9 +48,29 @@
                 </button>
             </div>
             <button class="lamp" id="lamp" type="button" role="switch" aria-checked="false" aria-label="Night mode" title="Pull the cord">
-                <svg viewBox="0 0 80 190" aria-hidden="true">
-                    <path class="cord" d="M40 0 Q40 40 40 84"/>
-                    <g class="pull"><path d="M36 0h8l5 20a9 9 0 0 1-18 0z"/></g>
+                <svg viewBox="0 0 100 200" aria-hidden="true">
+                    <g class="fixture">
+                        <path class="wire" d="M36 0V12"/>
+                        <g class="rays"><path d="M58.1 54.0L65.1 51.4"/><path d="M58.6 68.5L65.8 70.5"/><path d="M50.1 80.8L54.7 86.8"/><path d="M36.0 85.5L36.0 93.0"/><path d="M21.9 80.8L17.3 86.8"/><path d="M13.4 68.5L6.2 70.5"/><path d="M13.9 54.0L6.9 51.4"/></g>
+                        <path class="glass" d="M29 36C29 45 19 49 19 62A17 17 0 0 0 53 62C53 49 43 45 43 36z"/>
+                        <path class="filament" d="M33 37V50L28 58M39 37V50L44 58M28 58q2-5 4 0t4 0 4 0 4 0"/>
+                        <path class="shine" d="M24 64a12 12 0 0 0 5 8"/>
+                        <path class="brass" d="M28 27h16v9H28z"/>
+                        <path class="thread" d="M28 31.5L44 30"/>
+                        <path class="holder" d="M31 11h10l4 6v10H27V17z"/>
+                    </g>
+                    <path class="switch" d="M75 0h14v5a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z"/>
+                    <path class="cord" d="M82 8V72"/>
+                    <g class="pull"><path d="M80 0h4l1 5c4 2 5 6 5 10a8 8 0 0 1-16 0c0-4 1-8 5-10z"/>
+                        <g class="tag" id="cord-tag">
+                            <path class="string" d="M82 23C82 28 74 27 73 32"/>
+                            <g transform="rotate(-5 73 32)">
+                                <path class="paper" d="M8 27H78L85 34V44L78 51H8z"/>
+                                <circle cx="77.5" cy="39" r="2"/>
+                                <text x="41" y="43.5" text-anchor="middle">Pull me</text>
+                            </g>
+                        </g>
+                    </g>
                 </svg>
             </button>
         </header>
@@ -107,7 +129,8 @@
                     <p id="tray-help" data-falls>Drag a coin to another bin to change its category. Drag the handles to change the split.</p>
                     <div>
                         <button class="btn quiet" id="reset-split" type="button" data-falls hidden>Back to 50/30/20</button>
-                        <button class="btn quiet" id="shake" type="button" data-falls>Shake</button>
+                        <span class="hang" id="hang"><button class="btn quiet" id="shake" type="button" data-falls>Shake</button></span>
+                        <button class="btn quiet" id="carrom-start" type="button" data-falls>Play carrom</button>
                         <button class="btn quiet" id="clear" type="button" data-falls>Empty the tray</button>
                     </div>
                 </div>
@@ -148,6 +171,17 @@
                     <button type="button" data-note="500" data-falls>₹500</button>
                 </div>
 
+                <div class="flip" id="flip" data-falls hidden>
+                    <button class="coin3d" id="coin" type="button" aria-label="Flip a coin" aria-describedby="coin-says">
+                        <span class="coin-body" aria-hidden="true">
+                            <span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span>
+                            <span class="face heads">₹</span>
+                            <span class="face tails">wait</span>
+                        </span>
+                    </button>
+                    <p id="coin-says" aria-live="polite">Not sure you need it? Flip for it.</p>
+                </div>
+
                 <p class="error" id="entry-error" role="alert" hidden></p>
                 <button class="btn solid wide" id="add" type="submit" data-falls>Add income</button>
             </form>
@@ -163,44 +197,6 @@
                 </table>
             </section>
         </main>
-
-        <section class="toys" aria-labelledby="toys-title">
-            <h2 id="toys-title" data-falls>Not useful at all</h2>
-            <div class="toy coin-toy" data-falls>
-                <button class="coin3d" id="coin" type="button" aria-label="Flip a coin">
-                    <span class="coin-body" aria-hidden="true">
-                        <span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span><span class="edge"></span>
-                        <span class="face heads">₹</span>
-                        <span class="face tails">wait</span>
-                    </span>
-                </button>
-                <div>
-                    <h3>Should I buy it?</h3>
-                    <p id="coin-says" aria-live="polite">Flip the coin. Heads you buy it, tails you wait a day.</p>
-                </div>
-            </div>
-            <div class="toy" data-falls>
-                <div>
-                    <h3>Carrom</h3>
-                    <p>Flick your expenses into the corner pockets. Your real budget stays put.</p>
-                </div>
-                <button class="btn" id="carrom-start" type="button">Play carrom</button>
-            </div>
-            <div class="toy" data-falls>
-                <div>
-                    <h3>Power cut</h3>
-                    <p>The lights go out and you get a torch.</p>
-                </div>
-                <button class="btn" id="powercut-start" type="button">Cut the power</button>
-            </div>
-            <div class="toy" data-falls>
-                <div>
-                    <h3>Go broke</h3>
-                    <p>The whole page falls apart. Throw the pieces around.</p>
-                </div>
-                <button class="btn" id="broke-start" type="button">Go broke</button>
-            </div>
-        </section>
 
         <footer class="foot" data-falls>
             <p>Built by <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank" rel="noopener">Avadhut Noola</a></p>
@@ -226,6 +222,8 @@
     <script src="js/app.js"></script>
     <script src="js/lamp.js"></script>
     <script src="js/carrom.js"></script>
-    <script src="js/toys.js"></script>
+    <script src="js/coin.js"></script>
+    <script src="js/collapse.js"></script>
+    <script src="js/powercut.js"></script>
 </body>
 </html>

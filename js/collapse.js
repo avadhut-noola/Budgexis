@@ -1,105 +1,10 @@
-// The coin, the power cut and going broke. None of them touch the budget.
-
-/* Coin */
-(() => {
-    const body = document.querySelector('.coin-body');
-    const says = $('coin-says');
-    let angle = 0;
-    let busy = false;
-
-    $('coin').addEventListener('click', async () => {
-        if (busy) return;
-        busy = true;
-        const heads = Math.random() < 0.5;
-        const from = angle;
-        const facing = heads ? 0 : 180;
-        angle = Math.ceil((angle + 1440 - facing) / 360) * 360 + facing;
-        if (!calm.matches) {
-            says.textContent = 'In the air.';
-            Sound.clink(14, 5);
-            const lift = [0, -150, 0];
-            await body.animate([
-                { transform: `translateY(${lift[0]}px) rotateX(${from}deg)`, easing: 'cubic-bezier(.2, .6, .4, 1)' },
-                { transform: `translateY(${lift[1]}px) rotateX(${(from + angle) / 2}deg) rotateZ(12deg)`, easing: 'cubic-bezier(.6, 0, .8, .4)' },
-                { transform: `translateY(${lift[2]}px) rotateX(${angle}deg)` }
-            ], { duration: 950 }).finished;
-            Sound.clink(26, 8);
-        }
-        angle %= 360;
-        body.style.transform = `rotateX(${angle}deg)`;
-        says.textContent = heads ? 'Heads. Buy it.' : 'Tails. Wait a day and see if you still want it.';
-        busy = false;
-    });
-})();
-
-/* Power cut: the page goes dark and a torch follows the pointer */
-const PowerCut = (() => {
-    const dark = el('div', { className: 'dark', hidden: true });
-    dark.setAttribute('aria-hidden', 'true');
-    const back = el('button', { type: 'button', className: 'btn solid mode-exit', textContent: 'Power is back', hidden: true });
-    document.body.append(dark, back);
-
-    const at = { x: 0, y: 0 };
-    const to = { x: 0, y: 0 };
-    let frame = 0;
-    let wasNight = false;
-
-    function tick() {
-        const ease = calm.matches ? 1 : 0.2;
-        at.x += (to.x - at.x) * ease;
-        at.y += (to.y - at.y) * ease;
-        dark.style.setProperty('--x', `${at.x}px`);
-        dark.style.setProperty('--y', `${at.y}px`);
-        frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.5 ? requestAnimationFrame(tick) : 0;
-    }
-    function point(x, y) {
-        to.x = x;
-        to.y = y;
-        if (!frame) frame = requestAnimationFrame(tick);
-    }
-    const onMove = e => point(e.clientX, e.clientY);
-    const onFocus = e => {
-        const r = e.target.getBoundingClientRect();
-        point(r.left + r.width / 2, r.top + r.height / 2);
-    };
-    const onKey = e => { if (e.key === 'Escape') stop(); };
-
-    function start(e) {
-        wasNight = Lamp.isNight();
-        const box = e.currentTarget.getBoundingClientRect();
-        Object.assign(at, { x: box.left + box.width / 2, y: box.top });
-        // A torch needs something light to shine on
-        Lamp.apply(false);
-        dark.hidden = back.hidden = false;
-        point(at.x, at.y);
-        tick();
-        Toast.hide();
-        Sound.click(90);
-        addEventListener('pointermove', onMove);
-        addEventListener('pointerdown', onMove);
-        document.addEventListener('focusin', onFocus);
-        addEventListener('keydown', onKey);
-    }
-    function stop() {
-        dark.hidden = back.hidden = true;
-        Lamp.apply(wasNight);
-        removeEventListener('pointermove', onMove);
-        removeEventListener('pointerdown', onMove);
-        document.removeEventListener('focusin', onFocus);
-        removeEventListener('keydown', onKey);
-        $('powercut-start').focus({ preventScroll: true });
-    }
-    $('powercut-start').addEventListener('click', start);
-    back.addEventListener('click', stop);
-    return { stop };
-})();
-
-/* Go broke: the page itself falls down and can be thrown around */
+// Shaking the tray. Each shake in a row is harder than the last, and the page only
+// takes so much: the fourth one brings it down. The pieces can be thrown around.
 (() => {
     const { Engine, Composite, Bodies, Body, Query } = Matter;
     const STEP = 1000 / 60;
     const stage = el('div', { className: 'stage', hidden: true });
-    const out = el('button', { type: 'button', className: 'btn solid mode-exit', textContent: 'Bail me out', hidden: true });
+    const out = el('button', { type: 'button', className: 'btn solid mode-exit', textContent: 'Put it back together', hidden: true });
     const rubble = el('div', { className: 'rubble' });
     document.body.append(rubble, stage, out);
 
@@ -113,10 +18,6 @@ const PowerCut = (() => {
 
     async function start() {
         if (running) return;
-        if (calm.matches) {
-            Toast.show('Your device asks for less motion, so the page is staying up.');
-            return;
-        }
         running = true;
         Carrom.close();
         Toast.hide();
@@ -216,10 +117,90 @@ const PowerCut = (() => {
             document.documentElement.classList.remove('mending');
             running = false;
         }, 650);
-        $('broke-start').focus({ preventScroll: true });
+        hang.classList.remove('tagged');
+        shaker.focus({ preventScroll: true });
     }
     out.addEventListener('click', stop);
     addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
     addEventListener('resize', stop);
-    $('broke-start').addEventListener('click', start);
+
+    /* The build-up */
+    const LABELS = ['Shake', 'Shake harder', 'Harder still', 'One more and it breaks'];
+    const CALM_AFTER = 4000;
+    const shaker = $('shake');
+    const hang = $('hang');
+    const page = document.querySelector('.page');
+    let shakes = 0, calming = 0;
+
+    /* The first press. Shake is a paper tag that swings now and then, with a hop
+       from the coins, until someone presses it. It stays paper until the page breaks. */
+    const TAG = 'budgexis:shake';
+    let invites = 3;
+    let broken = false;
+    try { broken = localStorage.getItem(TAG) === 'broken'; } catch { /* storage refused */ }
+    if (!broken && !calm.matches) {
+        LABELS[0] = 'Shake me';
+        hang.classList.add('tagged');
+        shaker.textContent = LABELS[0];
+        const timer = setInterval(() => {
+            if (!invites) return clearInterval(timer);
+            // Wait while the tag is off screen or the person is in the middle of something
+            const box = shaker.getBoundingClientRect();
+            const busy = running || document.hidden || !box.width || box.top > innerHeight || box.bottom < 0
+                || document.activeElement.matches('input[type="text"], input[type="number"]');
+            if (busy) return;
+            invites--;
+            hang.animate([0, 13, -10, 7, -5, 2, 0].map(deg => ({ transform: `rotate(${deg}deg)` })), { duration: 1300, easing: 'ease-in-out' });
+            Tray.hop();
+        }, 5000);
+    }
+    function retire() {
+        if (broken) return;
+        broken = true;
+        LABELS[0] = 'Shake';
+        try { localStorage.setItem(TAG, 'broken'); } catch { /* the tag is back next visit */ }
+    }
+
+    function level(n) {
+        const root = document.documentElement;
+        if (!n && shakes === LABELS.length - 1) {
+            root.classList.add('settling');
+            setTimeout(() => root.classList.remove('settling'), 500);
+        }
+        shakes = n;
+        shaker.textContent = LABELS[n];
+        // Each shake cracks the tray a little further. Left alone, it heals.
+        Tray.crack(n);
+        // After the third shake the page hangs loose, so the fourth is no surprise
+        root.classList.toggle('loose', n === LABELS.length - 1);
+    }
+
+    shaker.addEventListener('click', () => {
+        if (running || calm.matches) return;
+        invites = 0;
+        clearTimeout(calming);
+        if (shakes === LABELS.length - 1) {
+            retire();
+            level(0);
+            document.documentElement.classList.remove('settling');
+            start();
+            return;
+        }
+        Tray.shake(1 + shakes * 0.2);
+        const jolt = [0, 3, 8][shakes];
+        if (jolt) {
+            const target = shakes === 1 ? $('tray-box') : page;
+            target.animate([0, 1, -0.8, 0.6, -0.4, 0.2, 0].map(k => ({
+                transform: `translate(${k * jolt}px, ${-Math.abs(k) * jolt / 2}px) rotate(${k * jolt * 0.06}deg)`
+            })), { duration: 420, easing: 'ease-out' });
+            Sound.click(90 - shakes * 15);
+        }
+        level(shakes + 1);
+        calming = setTimeout(() => level(0), CALM_AFTER);
+    });
+
+    // Hang each part at its own slight angle
+    document.querySelectorAll('[data-falls]').forEach((node, i) => {
+        node.style.setProperty('--tilt', `${[1.6, -1.1, 0.8, -1.9, 1.2, -0.7][i % 6]}deg`);
+    });
 })();

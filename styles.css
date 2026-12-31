@@ -163,6 +163,17 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     padding: 1.5rem 0 1.25rem;
 }
 .wordmark { font-size: 2rem; font-weight: 800; font-stretch: 125%; letter-spacing: -.02em; }
+/* A coin cut 50, 30 and 20 wide, like the tray */
+.logo {
+    width: 1.12em;
+    height: 1.12em;
+    margin-right: .3em;
+    vertical-align: -.22em;
+    overflow: visible;
+    stroke: var(--ink);
+    stroke-width: 2.8;
+    stroke-linejoin: round;
+}
 .month { color: var(--ink-soft); font-size: 1.15rem; }
 .bar-actions { display: flex; margin-left: auto; align-self: center; }
 
@@ -177,14 +188,14 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     background: var(--raised);
 }
 
-/* Lamp cord */
-.bar:has(.lamp) { padding-right: 76px; }
+/* The lamp. By day it is lit, with its light drawn around it. At night it is only an outline. */
+.bar:has(.lamp) { padding-right: 116px; }
 .lamp {
     position: absolute;
     z-index: 20;
     top: 0;
     right: 0;
-    width: 64px;
+    width: 100px;
     height: 112px;
     padding: 0;
     border: 0;
@@ -192,19 +203,38 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     cursor: grab;
     touch-action: none;
 }
+/* Room to grab the paper tag too */
+.lamp:has(.tag:not([hidden])) { height: 136px; }
 .lamp:active { cursor: grabbing; }
 .lamp:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .lamp svg {
     position: absolute;
     top: 0;
-    left: -8px;
-    width: 80px;
-    height: 190px;
+    left: 0;
+    width: 100px;
+    height: 200px;
     overflow: visible;
     pointer-events: none;
 }
-.lamp .cord { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.lamp .pull path { fill: var(--savings); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.lamp path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lamp .holder, .lamp .switch { fill: var(--ink); }
+.lamp .brass { fill: #C99A3B; }
+.lamp .thread { stroke-width: 1.5; }
+.lamp .pull > path { fill: var(--savings); }
+.lamp .tag .paper { fill: #FFF6D8; stroke: #16221F; stroke-width: 1.5; }
+.lamp .tag .string { stroke-width: 1.5; }
+.lamp .tag circle { fill: #16221F; }
+.lamp .tag text { fill: #16221F; font-size: 12.5px; font-weight: 700; font-stretch: 80%; }
+.lamp .fixture { transform-origin: 36px 0; }
+.lamp .glass { fill: #FFDD57; transition: fill .3s; }
+.lamp .filament { stroke-width: 1.4; }
+.lamp .shine { stroke: #FFF8DC; stroke-width: 2.5; }
+.lamp .rays path { stroke-width: 2.5; stroke-dasharray: 9; transition: stroke-dashoffset .45s .25s var(--out); }
+.lamp:hover .rays path { stroke-width: 3.5; }
+[data-theme="night"] .lamp .glass, [data-power="off"] .lamp .glass { fill: transparent; }
+[data-theme="night"] .lamp .rays path, [data-power="off"] .lamp .rays path { stroke-dashoffset: 9; opacity: 0; }
+[data-theme="night"] .lamp :is(.brass, .pull > path), [data-power="off"] .lamp .brass { fill: var(--ground); }
+[data-theme="night"] .lamp .shine, [data-power="off"] .lamp .shine { stroke: var(--ink-soft); stroke-width: 1.5; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
@@ -268,7 +298,8 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
 
 @container (max-width: 8.5rem) { .bin-head .status .icon { display: none; } }
 
-.well { position: relative; height: clamp(300px, 46vh, 430px); }
+/* Short enough that the buttons under the tray are on screen without scrolling */
+.well { position: relative; height: clamp(195px, calc(100svh - 465px), 430px); }
 #tray { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 #tray.grab { cursor: grab; }
 #tray.grabbing { cursor: grabbing; }
@@ -526,7 +557,7 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     .bin-head .actual { font-size: 1.05rem; font-stretch: 78%; }
     .bin-head .goal, .bin-head .status { font-size: .9rem; font-stretch: 76%; }
     .tray-tools { flex-direction: column; }
-    .tray-tools div { flex-wrap: wrap; margin: 0 0 0 -.7em; }
+    .tray-tools div { order: -1; display: grid; grid-template-columns: auto auto; justify-content: start; margin: 0 0 0 -.7em; }
     .ledger thead { display: none; }
     .ledger tr { display: grid; grid-template-columns: 1fr auto 2.75rem; align-items: center; border-top: 1px solid var(--rule); }
     .ledger td { border: 0; }
