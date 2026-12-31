@@ -60,6 +60,7 @@
 .coin-body .tails { transform: rotateX(180deg) translateZ(5px); font-size: 1.15rem; }
 
 /* Carrom board, laid over the tray */
+.tray-tools[inert] { opacity: .4; }
 .carrom {
     position: absolute;
     z-index: 10;

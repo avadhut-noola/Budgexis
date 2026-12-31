@@ -1,4 +1,5 @@
-// Carrom with your expenses. It plays on copies, so the budget never changes.
+// Carrom, played on the tray with the coins that are already in it.
+// It plays on copies, so the budget never changes.
 const Carrom = (() => {
     const { Engine, Composite, Bodies, Body, Events } = Matter;
     const POCKET = 27;
@@ -8,6 +9,7 @@ const Carrom = (() => {
     const STEP = 1000 / 120;
 
     const box = $('tray-box');
+    const tools = $('carrom-start').closest('.tray-tools');
     const board = el('div', { className: 'carrom', hidden: true });
     const canvas = el('canvas', { tabIndex: 0 });
     const score = el('p', { className: 'carrom-score' });
@@ -22,6 +24,8 @@ const Carrom = (() => {
     let engine, men, striker, W, H, frame = 0, last = 0;
     let aim = null;                 // { x, y } pull in px, pointing back from the shot
     let strikes = 0, shooting = false, fading = [];
+    let potted = [];                // { item, x, y } for each coin that went in
+    let gliding = false;
     let css = {};
 
     const pockets = () => [[POCKET, POCKET], [W - POCKET, POCKET], [POCKET, H - POCKET], [W - POCKET, H - POCKET]];
@@ -29,16 +33,46 @@ const Carrom = (() => {
 
     function open() {
         const items = Budget.expenses;
-        if (!items.length) {
-            Toast.show('Add a few expenses first. They are the carrom men.');
-            return;
-        }
+        if (!items.length || !board.hidden) return;
         Toast.hide();
         board.hidden = false;
         for (const node of box.children) if (node !== board) node.inert = true;
+        tools.inert = true;
         box.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
         setup([...items].sort((a, b) => b.amount - a.amount).slice(0, MAX_MEN));
         canvas.focus({ preventScroll: true });
+    }
+
+    // Slide every coin between the tray and the board
+    function glide(coins, done) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        gliding = true;
+        const start = performance.now();
+        const length = calm.matches ? 1 : 620;
+        const move = now => {
+            const t = Math.max(0, Math.min((now - start) / length, 1));
+            const e = 1 - (1 - t) ** 4;
+            drawBoard();
+            for (const { item, from, to } of coins) {
+                const mix = key => from[key] + (to[key] - from[key]) * e;
+                Tray.paintCoin(ctx, mix('x'), mix('y'), Math.max(mix('r'), 2), 0, item, true);
+            }
+            if (t < 1) {
+                frame = requestAnimationFrame(move);
+                return;
+            }
+            frame = 0;
+            gliding = false;
+            done();
+        };
+        move(start);
+    }
+
+    function inTray(item) {
+        const at = Tray.locate(item.id);
+        const box = canvas.getBoundingClientRect();
+        return at ? { x: at.x - box.left, y: at.y - box.top, r: at.r } : { x: W / 2, y: H / 2, r: 1 };
     }
 
     function setup(items) {
@@ -90,8 +124,11 @@ const Carrom = (() => {
         strikes = 0;
         shooting = false;
         fading = [];
+        potted = [];
         score.textContent = 'Pull back from the striker and let go.';
-        run();
+        glide(men.map(m => ({
+            item: m.plugin.item, from: inTray(m.plugin.item), to: { ...m.position, r: m.circleRadius }
+        })), run);
     }
 
     function run() {
@@ -127,9 +164,18 @@ const Carrom = (() => {
                 men.splice(men.indexOf(body), 1);
                 Composite.remove(engine.world, body);
                 fading.push({ x, y, r: body.circleRadius, item: body.plugin.item, life: 1 });
-                score.textContent = `Pocketed ${body.plugin.item.desc}, ${formatCurrency(body.plugin.item.amount)}. If only.`;
+                potted.push({ item: body.plugin.item, x, y });
+                score.textContent = tally(body.plugin.item);
             }
         }
+    }
+
+    // Each pocketed coin answers a small question: what would the month look like without it?
+    function tally(item) {
+        const saved = formatCurrency(potted.reduce((sum, p) => sum + p.item.amount, 0));
+        return potted.length === 1
+            ? `Pocketed ${item.desc}. Without it you keep ${saved}.`
+            : `Pocketed ${item.desc}. Without these ${potted.length} you keep ${saved}.`;
     }
 
     function nextTurn() {
@@ -142,7 +188,7 @@ const Carrom = (() => {
         Body.setPosition(striker, { x, y: start.y });
         Body.setVelocity(striker, { x: 0, y: 0 });
         men.forEach(m => Body.setVelocity(m, { x: 0, y: 0 }));
-        if (!men.length) score.textContent = `Board cleared in ${strikes} ${strikes === 1 ? 'strike' : 'strikes'}. You still owe the rent.`;
+        if (!men.length) score.textContent = `Board cleared in ${strikes} ${strikes === 1 ? 'strike' : 'strikes'}. If only it worked like that.`;
     }
 
     function shoot() {
@@ -152,13 +198,13 @@ const Carrom = (() => {
         const speed = power / MAX_PULL * 24;
         Body.setVelocity(striker, { x: -Math.cos(angle) * speed, y: -Math.sin(angle) * speed });
         strikes++;
-        score.textContent = `Strike ${strikes}. ${men.length} left on the board.`;
+        if (!potted.length) score.textContent = `${men.length} on the board. Aim for a corner.`;
         aim = null;
         shooting = true;
         run();
     }
 
-    function draw() {
+    function drawBoard() {
         ctx.fillStyle = css.raised;
         ctx.fillRect(0, 0, W, H);
         ctx.strokeStyle = css.ink;
@@ -172,6 +218,10 @@ const Carrom = (() => {
         ctx.fillStyle = css.ink;
         for (const [px, py] of pockets()) { ctx.beginPath(); ctx.arc(px, py, POCKET, 0, Math.PI * 2); ctx.fill(); }
 
+    }
+
+    function draw() {
+        drawBoard();
         for (const f of fading) {
             ctx.globalAlpha = f.life;
             Tray.paintCoin(ctx, f.x, f.y, Math.max(f.r * f.life, 1), 0, f.item);
@@ -209,7 +259,7 @@ const Carrom = (() => {
 
     let from = null;
     canvas.addEventListener('pointerdown', e => {
-        if (shooting || e.button) return;
+        if (shooting || gliding || !men.length || e.button) return;
         canvas.setPointerCapture(e.pointerId);
         from = { x: e.clientX, y: e.clientY };
     });
@@ -229,7 +279,7 @@ const Carrom = (() => {
         const power = { ArrowUp: 1, ArrowDown: -1 }[e.key];
         if (!turn && !power && e.key !== ' ') return;
         e.preventDefault();
-        if (shooting) return;
+        if (shooting || gliding || !men.length) return;
         if (!aim) aim = { x: 0, y: 80 };
         let angle = Math.atan2(aim.y, aim.x);
         let length = Math.min(Math.hypot(aim.x, aim.y), MAX_PULL);
@@ -240,16 +290,32 @@ const Carrom = (() => {
         draw();
     });
 
+    // The coins slide back to where they were in the tray
+    function leave() {
+        if (board.hidden || gliding) return;
+        const back = [
+            ...men.map(m => ({ item: m.plugin.item, from: { ...m.position, r: m.circleRadius } })),
+            ...potted.map(p => ({ item: p.item, from: { x: p.x, y: p.y, r: 1 } }))
+        ];
+        const count = potted.length;
+        glide(back.map(c => ({ ...c, to: inTray(c.item) })), () => {
+            close();
+            if (count) Toast.show('Every coin is back in the tray. Your budget is unchanged.');
+        });
+    }
+
     function close() {
         if (board.hidden) return;
         cancelAnimationFrame(frame);
+        gliding = false;
         frame = 0;
         board.hidden = true;
         for (const node of box.children) node.inert = false;
+        tools.inert = false;
         $('carrom-start').focus({ preventScroll: true });
     }
-    quit.addEventListener('click', close);
-    board.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    quit.addEventListener('click', leave);
+    board.addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
     addEventListener('resize', () => { if (!board.hidden && canvas.offsetWidth !== W) close(); });
     $('carrom-start').addEventListener('click', open);
 

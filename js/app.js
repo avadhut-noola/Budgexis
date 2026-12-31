@@ -163,7 +163,7 @@ function render(reason) {
     if (reason !== 'split') renderRows();
     $('tray-empty').hidden = !empty;
     $('tray-help').hidden = empty;
-    $('shake').hidden = $('clear').hidden = !Budget.expenses.length;
+    $('shake').hidden = $('carrom-start').hidden = $('clear').hidden = !Budget.expenses.length;
     if (reason === 'split') Tray.relayout();
     else Tray.sync();
 

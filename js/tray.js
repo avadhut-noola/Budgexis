@@ -574,6 +574,13 @@ const Tray = (() => {
         cheer(kind) { toss([kind], 11); },
         highlight(id) { hoverId = id; if (!frame) draw(); },
         paintCoin,
+        // Where a coin is on screen right now, so carrom can pick it up from there
+        locate(id) {
+            const body = coins.get(id);
+            if (!body) return null;
+            const box = canvas.getBoundingClientRect();
+            return { x: box.left + body.position.x, y: box.top + body.position.y, r: body.circleRadius };
+        },
         on(next) { handlers = { ...handlers, ...next }; }
     };
 })();
