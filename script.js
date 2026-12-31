@@ -1,6 +1,14 @@
 // Global variables
 let incomeItems = [];
 let expenseItems = [];
+let nextId = 1;
+
+// Descriptions are typed by the user, so escape them before they reach innerHTML
+function escapeHTML(text) {
+    const el = document.createElement('div');
+    el.textContent = text;
+    return el.innerHTML;
+}
 
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
@@ -57,9 +65,9 @@ function addIncome() {
     const desc = document.getElementById('income-desc').value.trim();
     const amount = parseFloat(document.getElementById('income-amount').value);
     
-    if (desc && amount && amount > 0) {
+    if (desc && roundToTen(amount) >= 10) {
         const roundedAmount = roundToTen(amount);
-        incomeItems.push({ desc, amount: roundedAmount, id: Date.now() });
+        incomeItems.push({ desc, amount: roundedAmount, id: nextId++ });
         document.getElementById('income-desc').value = '';
         document.getElementById('income-amount').value = '';
         updateDisplay();
@@ -74,9 +82,9 @@ function addExpense() {
     const amount = parseFloat(document.getElementById('expense-amount').value);
     const category = document.getElementById('expense-category').value;
     
-    if (desc && amount && amount > 0) {
+    if (desc && roundToTen(amount) >= 10) {
         const roundedAmount = roundToTen(amount);
-        expenseItems.push({ desc, amount: roundedAmount, category, id: Date.now() });
+        expenseItems.push({ desc, amount: roundedAmount, category, id: nextId++ });
         document.getElementById('expense-desc').value = '';
         document.getElementById('expense-amount').value = '';
         updateDisplay();
@@ -113,7 +121,7 @@ function updateIncomeList() {
     } else {
         incomeList.innerHTML = incomeItems.map(item => 
             `<div class="item income">
-                <span><strong>${item.desc}</strong></span>
+                <span><strong>${escapeHTML(item.desc)}</strong></span>
                 <span>${formatCurrency(item.amount)} <button class="delete-btn" onclick="deleteIncome(${item.id})">×</button></span>
             </div>`
         ).join('');
@@ -128,7 +136,7 @@ function updateExpenseList() {
     } else {
         expenseList.innerHTML = expenseItems.map(item => 
             `<div class="item ${item.category}">
-                <span><strong>${item.desc}</strong> <small>(${item.category})</small></span>
+                <span><strong>${escapeHTML(item.desc)}</strong> <small>(${item.category})</small></span>
                 <span>${formatCurrency(item.amount)} <button class="delete-btn" onclick="deleteExpense(${item.id})">×</button></span>
             </div>`
         ).join('');
