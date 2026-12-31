@@ -46,9 +46,19 @@
                 </button>
             </div>
             <button class="lamp" id="lamp" type="button" role="switch" aria-checked="false" aria-label="Night mode" title="Pull the cord">
-                <svg viewBox="0 0 80 190" aria-hidden="true">
-                    <path class="cord" d="M40 0 Q40 40 40 84"/>
-                    <g class="pull"><path d="M36 0h8l5 20a9 9 0 0 1-18 0z"/></g>
+                <svg viewBox="0 0 96 200" aria-hidden="true">
+                    <g class="fixture">
+                        <path class="wire" d="M40 0V14"/>
+                        <g class="rays">
+                            <path d="M61 53l7 3"/><path d="M53 66l5 6"/><path d="M40 71v8"/><path d="M27 66l-5 6"/><path d="M19 53l-7 3"/><path d="M18 38l-7-2"/>
+                        </g>
+                        <path class="glass" d="M34 26c0 6-9 9-9 20a15 15 0 0 0 30 0c0-11-9-14-9-20z"/>
+                        <path class="filament" d="M35 48l2.5-7 2.5 7 2.5-7 2.5 7"/>
+                        <path class="cap" d="M33 14h14v12H33z"/>
+                        <path class="wire" d="M47 19h22q5 0 5 5"/>
+                    </g>
+                    <path class="cord" d="M74 24V72"/>
+                    <g class="pull"><path d="M70 0h8l5 20a9 9 0 0 1-18 0z"/></g>
                 </svg>
             </button>
         </header>
@@ -175,17 +185,6 @@
                 </table>
             </section>
         </main>
-
-        <section class="toys" aria-labelledby="toys-title">
-            <h2 id="toys-title" data-falls>Not useful at all</h2>
-            <div class="toy" data-falls>
-                <div>
-                    <h3>Power cut</h3>
-                    <p>The lights go out and you get a torch.</p>
-                </div>
-                <button class="btn" id="powercut-start" type="button">Cut the power</button>
-            </div>
-        </section>
 
         <footer class="foot" data-falls>
             <p>Built by <a href="https://www.linkedin.com/in/avadhut-noola" target="_blank" rel="noopener">Avadhut Noola</a></p>

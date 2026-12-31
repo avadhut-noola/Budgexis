@@ -1,16 +1,4 @@
 /* The playful parts: the coin, carrom, the power cut and the collapse */
-.toys { margin-top: 4.5rem; }
-.toys h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 750; font-stretch: 84%; margin-bottom: .8rem; }
-.toys h3 { font-size: 1.4rem; font-weight: 700; }
-.toy {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem 2rem;
-    padding: 1.1rem 0;
-    border-top: 1px solid var(--rule);
-}
-.toy p { margin-top: .25rem; color: var(--ink-soft); max-width: 52ch; }
 
 /* The coin lives in the form, next to the want it is deciding on */
 .flip { display: flex; align-items: center; gap: .9rem; min-height: 72px; }
@@ -96,6 +84,10 @@
         rgb(12 12 9 / .82) 215px, rgb(4 6 6 / .955) 270px, rgb(4 6 6 / .975) 320px);
     transition: opacity .25s;
 }
+/* The strip beside the page, where the scrollbar goes */
+[data-power="off"] { background: #050707; scrollbar-color: #2A3230 #050707; }
+/* The message sits above the dark, clear of the button */
+[data-power="off"] .toast { z-index: 100; bottom: 6rem; }
 .dark ~ .mode-exit { background: #EFE49A; border-color: #EFE49A; color: #10201C; }
 .dark ~ .mode-exit:hover { background: #FBF5CC; }
 
@@ -112,7 +104,3 @@
 .broke .lamp { z-index: 0; }
 .stage { position: fixed; z-index: 80; inset: 0; cursor: grab; touch-action: none; }
 .stage.holding { cursor: grabbing; }
-
-@media (max-width: 640px) {
-    .toy { align-items: flex-start; flex-direction: column; }
-}

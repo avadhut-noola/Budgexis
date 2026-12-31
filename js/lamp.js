@@ -1,25 +1,36 @@
-// Night mode is a lamp cord. Pull it down and let go, click it, or press Enter on it.
+// Night mode is a lamp. Pull its cord and let go, click it, or press Enter on it.
+// Keep yanking the cord and the fuse goes (see powercut.js).
 const Lamp = (() => {
     const KEY = 'budgexis:theme';
-    const REST = 60;                // where the pull hangs, in px below the page edge
+    const REST = 72;                // where the pull hangs, in px below the page edge
     const TRIGGER = 30;             // how far down counts as a pull
+    const CORD = { x: 74, y: 24 };  // where the cord leaves the lamp
+    const FUSE = 4;                 // this many pulls...
+    const FUSE_TIME = 6000;         // ...within this long blow it
     const root = document.documentElement;
     const lamp = $('lamp');
     const cord = lamp.querySelector('.cord');
     const pull = lamp.querySelector('.pull');
+    const fixture = lamp.querySelector('.fixture');
+    const glass = lamp.querySelector('.glass');
 
     const pos = { x: 0, y: REST };
     const vel = { x: 0, y: 0 };
     let grab = null;
     let frame = 0;
     let suppressClick = false;
+    let pulls = [];
+    let blow = () => {};
 
     const isNight = () => root.dataset.theme === 'night';
 
     function draw() {
         // The cord bows out behind the pull as it swings
-        cord.setAttribute('d', `M40 0 Q${40 + pos.x * 0.25 - vel.x * 1.6} ${pos.y * 0.55} ${40 + pos.x} ${pos.y}`);
-        pull.setAttribute('transform', `translate(${pos.x} ${pos.y}) rotate(${-pos.x * 0.7} 40 0)`);
+        const drop = pos.y - CORD.y;
+        cord.setAttribute('d', `M${CORD.x} ${CORD.y} Q${CORD.x + pos.x * 0.25 - vel.x * 1.6} ${CORD.y + drop * 0.55} ${CORD.x + pos.x} ${pos.y}`);
+        pull.setAttribute('transform', `translate(${pos.x} ${pos.y}) rotate(${-pos.x * 0.7} ${CORD.x} 0)`);
+        // The bulb rocks a little on its wire
+        fixture.setAttribute('transform', `rotate(${-pos.x * 0.12 - vel.x * 0.5} 40 0)`);
     }
 
     function tick() {
@@ -54,14 +65,33 @@ const Lamp = (() => {
         Tray.recolor();
     }
 
-    // The new theme spreads out from the lamp
+    function flicker() {
+        if (calm.matches || root.dataset.power === 'off') return;
+        const lit = { fill: '#FFDD57' };
+        const out = { fill: 'transparent' };
+        glass.animate(isNight() ? [out, lit, out, lit, out] : [lit, out, lit, out, lit], { duration: 520, easing: 'steps(5)' });
+    }
+
+    function pulled() {
+        const now = performance.now();
+        pulls = [...pulls.filter(t => now - t < FUSE_TIME), now];
+        if (root.dataset.power === 'off' || pulls.length >= FUSE) {
+            pulls = [];
+            return blow();
+        }
+        set(!isNight());
+        // A warning before the last one
+        if (pulls.length === FUSE - 1) setTimeout(flicker, 650);
+    }
+
+    // The new theme spreads out from the bulb
     function set(night) {
         try { localStorage.setItem(KEY, night ? 'night' : 'day'); } catch { /* storage refused */ }
         Sound.click(night ? 220 : 420);
         if (calm.matches || !document.startViewTransition) return apply(night);
         const box = lamp.getBoundingClientRect();
-        const x = box.left + box.width / 2;
-        const y = Math.max(0, box.top + REST);
+        const x = box.left + 40;
+        const y = Math.max(0, box.top + 46);
         const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
         document.startViewTransition(() => apply(night)).ready.then(() => {
             root.animate(
@@ -83,19 +113,19 @@ const Lamp = (() => {
         if (Math.hypot(x, y - REST) > 5) grab.moved = true;
         // The cord gives less the further it is pulled
         const down = y - REST;
-        pos.x = Math.max(-46, Math.min(30, x * 0.8));
+        pos.x = Math.max(-46, Math.min(16, x * 0.8));
         pos.y = REST + (down > 0 ? 95 * (1 - Math.exp(-down / 95)) : down * 0.3);
         draw();
     });
     function letGo(e) {
         if (!grab) return;
         const { moved } = grab;
-        const pulled = pos.y - REST > TRIGGER;
+        const far = pos.y - REST > TRIGGER;
         grab = null;
         if (moved && e.type !== 'pointercancel') {
             suppressClick = true;
             setTimeout(() => { suppressClick = false; }, 0);
-            if (pulled) set(!isNight());
+            if (far) pulled();
         }
         swing();
     }
@@ -105,7 +135,7 @@ const Lamp = (() => {
         if (suppressClick) return;
         vel.y = 13;
         vel.x = 1.6;
-        set(!isNight());
+        pulled();
         swing();
     });
 
@@ -113,5 +143,14 @@ const Lamp = (() => {
     draw();
     apply(isNight());
 
-    return { apply, isNight };
+    // The light dips whenever the electricity bill changes
+    const bills = () => JSON.stringify(Budget.expenses.filter(i => /electric|bijli|power bill/i.test(i.desc)).map(i => i.amount));
+    let bill = bills();
+    Budget.onChange(() => {
+        const now = bills();
+        if (now !== bill) flicker();
+        bill = now;
+    });
+
+    return { apply, isNight, onBlow(fn) { blow = fn; } };
 })();
