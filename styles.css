@@ -44,6 +44,33 @@
     --out: cubic-bezier(.16, 1, .3, 1);
 }
 
+:root[data-theme="night"] {
+    color-scheme: dark;
+    --ground: #0F1716;
+    --raised: #192422;
+    --ink: #E9EFE6;
+    --ink-soft: #A3B3AB;
+    --rule: #33423E;
+    --error: #FF9F8F;
+    --focus: #EFE49A;
+
+    --needs: #0C4A60;
+    --needs-level: #0E6F90;
+    --needs-coin: #A9DCEE;
+    --wants: #6B2247;
+    --wants-level: #9C3568;
+    --wants-coin: #F5B3D1;
+    --savings: #4D460F;
+    --savings-level: #756A16;
+    --savings-coin: #ECE08A;
+    --income: #48725D;
+    --on-bin: #F2F6EF;
+}
+/* The bin colours are too deep for small dots at night */
+:root[data-theme="night"] [data-kind="needs"] { --dot: var(--needs-coin); }
+:root[data-theme="night"] [data-kind="wants"] { --dot: var(--wants-coin); }
+:root[data-theme="night"] [data-kind="savings"] { --dot: var(--savings-coin); }
+:root[data-theme="night"] [data-kind="income"] { --dot: #8FC0A6; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -150,6 +177,36 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     background: var(--raised);
 }
 
+/* Lamp cord */
+.bar:has(.lamp) { padding-right: 76px; }
+.lamp {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    right: 0;
+    width: 64px;
+    height: 112px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+}
+.lamp:active { cursor: grabbing; }
+.lamp:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.lamp svg {
+    position: absolute;
+    top: 0;
+    left: -8px;
+    width: 80px;
+    height: 190px;
+    overflow: visible;
+    pointer-events: none;
+}
+.lamp .cord { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.lamp .pull path { fill: var(--savings); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Main layout */
 .desk {
@@ -319,7 +376,7 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
     font-stretch: 90%;
     transition: background-color .15s;
 }
-.kinds span::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--field); }
+.kinds span::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot, var(--field)); }
 .kinds input:checked + span::before { background: var(--on-bin); }
 .kinds label:first-of-type span { border-radius: 6px 0 0 6px; }
 .kinds label:last-of-type span { margin-right: 0; border-radius: 0 6px 6px 0; }
@@ -404,7 +461,7 @@ number-flow { font-variant-numeric: tabular-nums; --number-flow-mask-height: .1e
 .ledger td.num { font-weight: 700; white-space: nowrap; }
 .ledger td:last-child { width: 3rem; padding-right: 0; text-align: right; }
 .ledger .kind { display: inline-flex; align-items: center; gap: .5rem; }
-.ledger .kind::before { content: ""; width: .9rem; height: .9rem; border-radius: 50%; background: var(--field); flex: none; }
+.ledger .kind::before { content: ""; width: .9rem; height: .9rem; border-radius: 50%; background: var(--dot, var(--field)); flex: none; }
 .ledger .kind.fixed { gap: .85rem; }
 .ledger select {
     min-height: 2.75rem;

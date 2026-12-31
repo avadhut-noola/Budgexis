@@ -8,6 +8,15 @@
     <meta name="theme-color" content="#E4E8E0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2345B4D6' d='M0 0h50v100H0z'/%3E%3Cpath fill='%23E0609F' d='M50 0h30v100H50z'/%3E%3Cpath fill='%23C9B21E' d='M80 0h20v100H80z'/%3E%3C/svg%3E">
     <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+        // Set the theme before the first paint so night mode never flashes white
+        (() => {
+            let saved = null;
+            try { saved = localStorage.getItem('budgexis:theme'); } catch { /* storage refused */ }
+            const night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = night ? 'night' : 'day';
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -35,6 +44,12 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>PDF report</span>
                 </button>
             </div>
+            <button class="lamp" id="lamp" type="button" role="switch" aria-checked="false" aria-label="Night mode" title="Pull the cord">
+                <svg viewBox="0 0 80 190" aria-hidden="true">
+                    <path class="cord" d="M40 0 Q40 40 40 84"/>
+                    <g class="pull"><path d="M36 0h8l5 20a9 9 0 0 1-18 0z"/></g>
+                </svg>
+            </button>
         </header>
 
         <p class="notice" id="old-month" hidden>
@@ -171,5 +186,6 @@
     <script src="js/tray.js"></script>
     <script src="js/report.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/lamp.js"></script>
 </body>
 </html>
