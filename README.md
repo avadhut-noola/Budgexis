@@ -1,4 +1,7 @@
 # Budgexis - Smart Budget Tracker
+
+Live: https://avadhut-noola.github.io/Budgexis/
+
 Web application for budget tracking that helps you manage your monthly finances using the proven 50/30/20 budgeting rule.
 Track income, categorize expenses, and visualize your financial health with beautiful progress indicators and comprehensive PDF reports.
 
