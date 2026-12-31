@@ -138,16 +138,10 @@
         }
         shakes = n;
         shaker.textContent = LABELS[n];
+        // Each shake cracks the tray a little further. Left alone, it heals.
+        Tray.crack(n);
         // After the third shake the page hangs loose, so the fourth is no surprise
         root.classList.toggle('loose', n === LABELS.length - 1);
-    }
-
-    // The first shake ever swaps the help line under the tray for a nudge to go on
-    function hint() {
-        const help = $('tray-help');
-        const usual = help.textContent;
-        help.textContent = 'The tray can take more than that. Press again before the coins settle.';
-        setTimeout(() => { help.textContent = usual; }, 9000);
     }
 
     shaker.addEventListener('click', () => {
@@ -169,7 +163,6 @@
             Sound.click(90 - shakes * 15);
         }
         level(shakes + 1);
-        if (firstTime('shake')) hint();
         calming = setTimeout(() => level(0), CALM_AFTER);
     });
 

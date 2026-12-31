@@ -14,7 +14,7 @@ The three bins are as wide as their share of your income: 50, 30 and 20. Each ex
 - Drag the black handles under the tray to try a different split, such as 60/20/20.
 - Hover over a coin to see its amount and its share of your income.
 - Click a coin to find it in the entries list.
-- **Shake** the tray to settle it. Keep shaking and each one is harder, until the whole page falls apart and you can throw the pieces around. One button puts it back.
+- **Shake** the tray to settle it. Keep shaking and it cracks a little further each time, until the whole page falls apart and you can throw the pieces around. One button puts it back.
 - **Play carrom** slides your coins onto a carrom board. Pocket one to see what you would keep without it. Your budget stays as it was.
 
 ![The page after one shake too many](docs/broke.png)
@@ -40,7 +40,7 @@ The report puts the month on one page: what is left, the tray with its coins, an
 
 ## Night mode
 
-Pull the lamp cord in the top right corner and the bulb goes out. Yank it four times in a row and the fuse blows, which leaves you with a torch until you fix it.
+The page opens in light mode. Pull the lamp cord in the top right corner and the bulb goes out. Yank it four times in a row and the fuse blows, which leaves you with a torch until you fix it.
 
 ![Budgexis in night mode](docs/night.png)
 
