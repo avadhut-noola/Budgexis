@@ -99,7 +99,11 @@
 .dark ~ .mode-exit { background: #EFE49A; border-color: #EFE49A; color: #10201C; }
 .dark ~ .mode-exit:hover { background: #FBF5CC; }
 
-/* Go broke */
+/* Shaken loose, then broken */
+.loose [data-falls], .settling [data-falls] { transition: rotate .5s var(--out); }
+.loose [data-falls] { rotate: var(--tilt, .9deg); }
+.loose tr[data-falls]:nth-child(even) { --tilt: -.7deg; }
+
 .broke, .broke body { overflow: hidden; }
 .broke .tray { overflow: visible; background: none; }
 .broke .well, .mending .well { visibility: hidden; }

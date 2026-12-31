@@ -163,7 +163,8 @@ function render(reason) {
     if (reason !== 'split') renderRows();
     $('tray-empty').hidden = !empty;
     $('tray-help').hidden = empty;
-    $('shake').hidden = $('carrom-start').hidden = $('clear').hidden = !Budget.expenses.length;
+    $('carrom-start').hidden = $('clear').hidden = !Budget.expenses.length;
+    $('shake').hidden = !Budget.expenses.length || calm.matches;
     if (reason === 'split') Tray.relayout();
     else Tray.sync();
 
@@ -305,7 +306,6 @@ Tray.on({
     }
 });
 
-$('shake').addEventListener('click', () => Tray.shake());
 $('clear').addEventListener('click', () => {
     Tray.dump(() => Toast.show('Tray emptied.', Budget.clear()));
 });

@@ -515,7 +515,7 @@ const Tray = (() => {
         setTimeout(() => { done(); dumping = false; }, 650);
     }
 
-    // Cut the tray into loose pieces for Go broke: square chunks of the bins, and every coin
+    // Cut the tray into loose pieces for the collapse: square chunks of the bins, and every coin
     function rubble() {
         const box = canvas.getBoundingClientRect();
         const dpr = canvas.width / W;
@@ -546,7 +546,8 @@ const Tray = (() => {
             }
         }
         for (const { position: p, circleRadius: r, angle, plugin } of coins.values()) {
-            if (p.y > 0) piece(p.x - r, p.y - r, 2 * r, 2 * r, t => paintCoin(t, r, r, r, angle, plugin.item), true);
+            // A coin still in the air from the last shake falls from the top of the tray
+            piece(p.x - r, Math.max(p.y - r, 0), 2 * r, 2 * r, t => paintCoin(t, r, r, r, angle, plugin.item), true);
         }
         draw();
         return pieces;
@@ -570,7 +571,7 @@ const Tray = (() => {
         sync, dump, rubble,
         relayout() { layout(); wake(); },
         recolor() { readColors(); draw(); },
-        shake() { toss(CATS, 15); },
+        shake(force = 1) { toss(CATS, 15 * force); },
         cheer(kind) { toss([kind], 11); },
         highlight(id) { hoverId = id; if (!frame) draw(); },
         paintCoin,
