@@ -6,7 +6,7 @@ const downloadPDF = (() => {
         integrity: 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',
         crossOrigin: 'anonymous'
     };
-    const SITE = 'https://avadhut-noola.github.io/Budgexis/';
+    const SITE = 'https://budgexis.avadhutnoola.com/';
 
     // A4, in millimetres
     const PAGE = { w: 210, h: 297, margin: 18, bottom: 276 };
