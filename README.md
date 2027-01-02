@@ -2,7 +2,7 @@
 
 A monthly budget you can pick up and move. Add what you earn, then drop each expense into needs, wants or savings and see how close you are to the 50/30/20 rule.
 
-Live: https://avadhut-noola.github.io/Budgexis/
+Live: https://budgexis.avadhutnoola.com/
 
 ![Budgexis in day mode, with expenses as coins in three bins](docs/day.png)
 
